@@ -1,0 +1,75 @@
+<nav class="navbar">
+
+    <div class="logo">
+        Tài liệu Skibidi
+    </div>
+
+    <div class="nav-center">
+
+        <button id="categoryBtn" class="category-btn">
+            Danh mục
+        </button>
+
+        <input 
+            type="text"
+            placeholder="Tìm kiếm tài liệu..."
+            class="search-box"
+        >
+
+    </div>
+
+    <div class="nav-right">
+
+        <% if(user) { %>
+
+            <span class="welcome">
+                Xin chào, <%= user.username %>
+            </span>
+
+            <a href="/logout">
+                Logout
+            </a>
+
+        <% } else { %>
+
+            <a href="/login">
+                Login
+            </a>
+
+        <% } %>
+
+    </div>
+
+</nav>
+
+<div id="megaMenu" class="mega-menu">
+
+    <div class="mega-container">
+
+        <% categories.forEach(category => { %>
+
+            <div class="mega-column">
+
+                <h3><%= category.title %></h3>
+
+                <ul>
+
+                    <% category.subjects.forEach(subject => { %>
+
+                        <li>
+                            <a href="#">
+                                <%= subject %>
+                            </a>
+                        </li>
+
+                    <% }) %>
+
+                </ul>
+
+            </div>
+
+        <% }) %>
+
+    </div>
+
+</div>
