@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= documentItem.title %></title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <%- include('./partials/navbar') %>
+
+    <main class="container">
+        <section class="detail-layout">
+            <article class="detail-main">
+                <p class="eyebrow"><%= documentItem.categoryName %></p>
+                <h1><%= documentItem.title %></h1>
+                <p class="document-subject"><%= documentItem.subject %></p>
+                <p class="detail-description"><%= documentItem.description %></p>
+
+                <section class="detail-section">
+                    <h2>Nội dung tài liệu</h2>
+                    <p><%= documentItem.content %></p>
+                </section>
+            </article>
+
+            <aside class="detail-sidebar">
+                <div class="info-box">
+                    <h3>Thông tin tệp</h3>
+                    <p>Tên tệp: <%= documentItem.originalFileName %></p>
+                    <p>Người đăng: <%= documentItem.uploader %></p>
+                    <p>Ngày đăng: <%= new Date(documentItem.createdAt).toLocaleDateString('vi-VN') %></p>
+                    <p>Lượt xem: <%= documentItem.viewCount || 0 %></p>
+                    <p>Điểm trung bình: <%= ratingAverage.toFixed(1) %> / 5</p>
+                    <p>Số đánh giá: <%= ratingCount %></p>
+                </div>
+
+                <% if (documentItem.storedFileName) { %>
+                    <a href="/download/<%= documentItem.id %>" class="primary-btn full-width">Tải tài liệu</a>
+                <% } %>
+            </aside>
+        </section>
+
+        <section class="comments-section" id="comments">
+            <div class="section-header">
+                <div>
+                    <p class="eyebrow">Bình luận và đánh giá</p>
+                    <h2>Ý kiến người dùng</h2>
+                </div>
+                <span class="rating-badge"><%= ratingAverage.toFixed(1) %>/5 từ <%= ratingCount %> lượt đánh giá</span>
+            </div>
+
+            <div class="comments-layout">
+                <form action="/documents/<%= documentItem.id %>/comments" method="POST" class="comment-form">
+                    <% if (commentError) { %>
+                        <p class="status-message error-message"><%= commentError %></p>
+                    <% } %>
+
+                    <label>
+                        Tên người dùng
+                        <input type="text" name="name" value="<%= commentForm.name || '' %>" required>
+                    </label>
+
+                    <label>
+                        Email
+                        <input type="email" name="email" value="<%= commentForm.email || '' %>" required>
+                    </label>
+
+                    <label>
+                        Điểm đánh giá
+                        <select name="rating" required>
+                            <option value="">Chọn điểm</option>
+                            <% for (let rating = 1; rating <= 5; rating += 1) { %>
+                                <option value="<%= rating %>" <%= String(commentForm.rating || '') === String(rating) ? 'selected' : '' %>>
+                                    <%= rating %> sao
+                                </option>
+                            <% } %>
+                        </select>
+                    </label>
+
+                    <label>
+                        Nội dung bình luận
+                        <textarea name="content" rows="5" required><%= commentForm.content || '' %></textarea>
+                    </label>
+
+                    <button type="submit" class="primary-btn">Gửi bình luận</button>
+                </form>
+
+                <div class="comment-list">
+                    <% if (comments.length === 0) { %>
+                        <article class="empty-state">
+                            <h3>Chưa có bình luận nào</h3>
+                            <p>Hãy trở thành người đầu tiên đánh giá tài liệu này.</p>
+                        </article>
+                    <% } %>
+
+                    <% comments.forEach(comment => { %>
+                        <article class="comment-card">
+                            <div class="comment-head">
+                                <div>
+                                    <h3><%= comment.name %></h3>
+                                    <p><%= comment.email %></p>
+                                </div>
+                                <span class="rating-badge"><%= comment.rating %>/5</span>
+                            </div>
+                            <p><%= comment.content %></p>
+                            <span class="comment-date"><%= new Date(comment.createdAt).toLocaleString('vi-VN') %></span>
+                        </article>
+                    <% }) %>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script src="/js/navbar.js"></script>
+</body>
+</html>

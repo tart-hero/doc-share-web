@@ -1,75 +1,55 @@
 <nav class="navbar">
-
-    <div class="logo">
-        Tài liệu Skibidi
-    </div>
+    <a href="/" class="logo">Tài liệu Skibidi</a>
 
     <div class="nav-center">
-
-        <button id="categoryBtn" class="category-btn">
+        <button id="categoryBtn" class="category-btn" type="button">
             Danh mục
         </button>
 
-        <input 
-            type="text"
-            placeholder="Tìm kiếm tài liệu..."
-            class="search-box"
-        >
-
+        <form action="/documents" method="GET" class="nav-search-form">
+            <input
+                type="text"
+                name="q"
+                placeholder="Tìm kiếm tài liệu..."
+                class="search-box"
+            >
+        </form>
     </div>
 
     <div class="nav-right">
+        <a href="/documents" class="nav-link-soft">Tài liệu</a>
 
-        <% if(user) { %>
-
-            <span class="welcome">
-                Xin chào, <%= user.username %>
-            </span>
-
-            <a href="/logout">
-                Logout
-            </a>
-
-        <% } else { %>
-
-            <a href="/login">
-                Login
-            </a>
-
+        <% if (user && user.role === 'admin') { %>
+            <a href="/admin" class="nav-link-soft">Quản trị</a>
         <% } %>
 
+        <% if(user) { %>
+            <a href="/upload" class="nav-link-soft">Đăng tài liệu</a>
+            <span class="welcome">Xin chào, <%= user.username %></span>
+            <a href="/logout">Đăng xuất</a>
+        <% } else { %>
+            <a href="/register" class="nav-link-soft">Đăng ký</a>
+            <a href="/login">Đăng nhập</a>
+        <% } %>
     </div>
-
 </nav>
 
 <div id="megaMenu" class="mega-menu">
-
     <div class="mega-container">
-
         <% categories.forEach(category => { %>
-
             <div class="mega-column">
-
                 <h3><%= category.title %></h3>
 
                 <ul>
-
                     <% category.subjects.forEach(subject => { %>
-
                         <li>
-                            <a href="#">
+                            <a href="/documents?category=<%= category.id %>&q=<%= encodeURIComponent(subject) %>">
                                 <%= subject %>
                             </a>
                         </li>
-
                     <% }) %>
-
                 </ul>
-
             </div>
-
         <% }) %>
-
     </div>
-
 </div>

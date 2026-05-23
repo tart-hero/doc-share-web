@@ -1,0 +1,53 @@
+[
+    {
+        "id": "ly-luan-chinh-tri",
+        "title": "Lý luận chính trị",
+        "subjects": [
+            "Tư tưởng Hồ Chí Minh",
+            "Chủ nghĩa xã hội khoa học",
+            "Triết học Mác - Lênin"
+        ]
+    },
+    {
+        "id": "tieng-anh",
+        "title": "Tiếng Anh",
+        "subjects": [
+            "TOEIC",
+            "IELTS",
+            "Tiếng Anh 1"
+        ]
+    },
+    {
+        "id": "co-so-nganh",
+        "title": "Cơ sở và cốt lõi ngành",
+        "subjects": [
+            "Lập trình Web",
+            "OOP",
+            "Cơ sở dữ liệu"
+        ]
+    },
+    {
+        "id": "kien-thuc-bo-tro",
+        "title": "Kiến thức bổ trợ",
+        "subjects": [
+            "UI/UX",
+            "Git/GitHub"
+        ]
+    },
+    {
+        "id": "module",
+        "title": "Module",
+        "subjects": [
+            "AI",
+            "Multimedia"
+        ]
+    },
+    {
+        "id": "toan-khoa-hoc",
+        "title": "Toán và Khoa học cơ bản",
+        "subjects": [
+            "Giải tích",
+            "Xác suất thống kê"
+        ]
+    }
+]

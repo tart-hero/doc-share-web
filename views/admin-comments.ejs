@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản lý bình luận</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <%- include('./partials/navbar') %>
+
+    <main class="container">
+        <section class="page-hero compact-hero">
+            <div>
+                <p class="eyebrow">Admin Comments</p>
+                <h1>Danh sách bình luận người dùng</h1>
+                <p class="hero-copy">Xem toàn bộ đánh giá công khai và xóa các bình luận không phù hợp.</p>
+            </div>
+        </section>
+
+        <% if (success) { %>
+            <p class="status-message success-message"><%= success %></p>
+        <% } %>
+
+        <section class="comment-list">
+            <% if (comments.length === 0) { %>
+                <article class="empty-state">
+                    <h3>Chưa có bình luận nào</h3>
+                </article>
+            <% } %>
+
+            <% comments.forEach(comment => { %>
+                <article class="comment-card admin-comment-card">
+                    <div class="comment-head">
+                        <div>
+                            <h3><%= comment.name %></h3>
+                            <p><%= comment.email %></p>
+                            <small>Tài liệu: <%= comment.documentTitle %></small>
+                        </div>
+                        <span class="rating-badge"><%= comment.rating %>/5</span>
+                    </div>
+                    <p><%= comment.content %></p>
+                    <div class="admin-actions">
+                        <span class="comment-date"><%= new Date(comment.createdAt).toLocaleString('vi-VN') %></span>
+                        <form action="/admin/comments/<%= comment.id %>/delete" method="POST">
+                            <button type="submit" class="danger-btn">Xóa bình luận</button>
+                        </form>
+                    </div>
+                </article>
+            <% }) %>
+        </section>
+    </main>
+
+    <script src="/js/navbar.js"></script>
+</body>
+</html>

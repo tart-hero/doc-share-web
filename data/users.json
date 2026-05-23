@@ -1,0 +1,18 @@
+[
+    {
+        "id": "3f91f40d-e366-425c-bf27-02fd749f4516",
+        "fullName": "Quản trị viên",
+        "username": "admin",
+        "password": "$2b$10$xt3.SvOA8Ghuy0tB4cQWCO7obvBQZzurmsvjCWMrkaIWNrUU27YIi",
+        "role": "admin",
+        "createdAt": "2026-05-23T08:24:29.364Z"
+    },
+    {
+        "id": "9fbaaa2b-3a5b-4d44-a42b-34ce15990acd",
+        "fullName": "Người dùng mẫu",
+        "username": "user",
+        "password": "$2b$10$GFoLkN12zVddzJrSJKwPveHaI0Qf4.FWIwLice8II/B8cyEePPd/C",
+        "role": "user",
+        "createdAt": "2026-05-23T08:24:29.364Z"
+    }
+]

@@ -1,0 +1,34 @@
+[
+    {
+        "id": "79b4ba12-14bd-43b7-8444-b4328e6067de",
+        "title": "Tổng hợp đề cương Lập trình Web",
+        "subject": "Lập trình Web",
+        "categoryId": "co-so-nganh",
+        "categoryName": "Cơ sở và cốt lõi ngành",
+        "description": "Bộ đề cương ngắn gọn cho phần HTML, CSS, JavaScript và Express.",
+        "content": "Tài liệu tóm tắt kiến thức nền tảng để ôn thi cuối kỳ môn Lập trình Web.",
+        "originalFileName": "de-cuong-lap-trinh-web.pdf",
+        "storedFileName": "",
+        "mimeType": "application/pdf",
+        "fileSize": 0,
+        "uploader": "admin",
+        "createdAt": "2026-05-23T08:24:29.370Z",
+        "viewCount": 6
+    },
+    {
+        "id": "f8a49e29-0c8c-497b-9f56-496cdf3f0871",
+        "title": "Slide nhập môn UI/UX",
+        "subject": "UI/UX",
+        "categoryId": "kien-thuc-bo-tro",
+        "categoryName": "Kiến thức bổ trợ",
+        "description": "Slide giới thiệu hành trình thiết kế trải nghiệm người dùng.",
+        "content": "Gồm các khái niệm wireframe, prototype, heuristic và kiểm thử khả dụng.",
+        "originalFileName": "slide-ui-ux.pptx",
+        "storedFileName": "",
+        "mimeType": "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+        "fileSize": 0,
+        "uploader": "admin",
+        "createdAt": "2026-05-23T08:24:29.370Z",
+        "viewCount": 1
+    }
+]

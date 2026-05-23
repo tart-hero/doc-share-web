@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản lý tài liệu</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <%- include('./partials/navbar') %>
+
+    <main class="container">
+        <section class="page-hero compact-hero">
+            <div>
+                <p class="eyebrow">Admin Documents</p>
+                <h1>Phân loại và chỉnh sửa tài liệu</h1>
+                <p class="hero-copy">Admin có thể cập nhật thông tin tài liệu, đổi danh mục thủ công và xóa tài liệu.</p>
+            </div>
+        </section>
+
+        <% if (success) { %>
+            <p class="status-message success-message"><%= success %></p>
+        <% } %>
+
+        <section class="admin-document-list">
+            <% documentItems.forEach(item => { %>
+                <article class="admin-document-card">
+                    <form action="/admin/documents/<%= item.id %>/update" method="POST" class="upload-form slim-form">
+                        <div class="form-grid">
+                            <label>
+                                Tiêu đề
+                                <input type="text" name="title" value="<%= item.title %>" required>
+                            </label>
+
+                            <label>
+                                Môn học
+                                <input type="text" name="subject" value="<%= item.subject %>" required>
+                            </label>
+
+                            <label>
+                                Danh mục
+                                <select name="categoryId" required>
+                                    <% categories.forEach(category => { %>
+                                        <option value="<%= category.id %>" <%= item.categoryId === category.id ? 'selected' : '' %>>
+                                            <%= category.title %>
+                                        </option>
+                                    <% }) %>
+                                </select>
+                            </label>
+                        </div>
+
+                        <label>
+                            Mô tả
+                            <textarea name="description" rows="3" required><%= item.description %></textarea>
+                        </label>
+
+                        <label>
+                            Nội dung
+                            <textarea name="content" rows="5" required><%= item.content %></textarea>
+                        </label>
+
+                        <div class="admin-actions">
+                            <button type="submit" class="primary-btn">Lưu cập nhật</button>
+                            <span class="helper-text"><%= item.viewCount || 0 %> lượt xem</span>
+                        </div>
+                    </form>
+
+                    <form action="/admin/documents/<%= item.id %>/delete" method="POST" class="inline-delete-form">
+                        <button type="submit" class="danger-btn">Xóa tài liệu</button>
+                    </form>
+                </article>
+            <% }) %>
+        </section>
+    </main>
+
+    <script src="/js/navbar.js"></script>
+</body>
+</html>

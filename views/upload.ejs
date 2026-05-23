@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đăng tài liệu</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <%- include('./partials/navbar') %>
+
+    <main class="container">
+        <section class="page-hero compact-hero">
+            <div>
+                <p class="eyebrow">Đăng tài liệu</p>
+                <h1>Thêm tài liệu mới vào hệ thống</h1>
+                <p class="hero-copy">Hỗ trợ tải lên tệp `pdf`, `docx`, `pptx` mà không dùng thư viện upload ngoài.</p>
+            </div>
+        </section>
+
+        <form action="/upload" method="POST" class="upload-form" id="uploadForm">
+            <% if (error) { %>
+                <p class="status-message error-message"><%= error %></p>
+            <% } %>
+
+            <% if (success) { %>
+                <p class="status-message success-message"><%= success %></p>
+            <% } %>
+
+            <div class="form-grid">
+                <label>
+                    Tiêu đề tài liệu
+                    <input type="text" name="title" value="<%= formData.title || '' %>" required>
+                </label>
+
+                <label>
+                    Môn học / đầu mục
+                    <input type="text" name="subject" value="<%= formData.subject || '' %>" required>
+                </label>
+
+                <label>
+                    Danh mục
+                    <select name="categoryId" required>
+                        <option value="">Chọn danh mục</option>
+                        <% categories.forEach(category => { %>
+                            <option value="<%= category.id %>" <%= formData.categoryId === category.id ? 'selected' : '' %>>
+                                <%= category.title %>
+                            </option>
+                        <% }) %>
+                    </select>
+                </label>
+
+                <label>
+                    Chọn tệp
+                    <input type="file" id="documentFile" accept=".pdf,.docx,.pptx" required>
+                </label>
+            </div>
+
+            <label>
+                Mô tả ngắn
+                <textarea name="description" rows="3" required><%= formData.description || '' %></textarea>
+            </label>
+
+            <label>
+                Nội dung tài liệu
+                <textarea name="content" rows="8" required><%= formData.content || '' %></textarea>
+            </label>
+
+            <input type="hidden" name="fileName" id="fileName" value="<%= formData.fileName || '' %>">
+            <input type="hidden" name="mimeType" id="mimeType" value="<%= formData.mimeType || '' %>">
+            <input type="hidden" name="fileData" id="fileData" value="<%= formData.fileData || '' %>">
+
+            <p class="helper-text">Dung lượng tối đa 10MB cho mỗi tài liệu.</p>
+            <button type="submit" class="primary-btn">Tải tài liệu lên</button>
+        </form>
+    </main>
+
+    <script src="/js/navbar.js"></script>
+    <script src="/js/upload.js"></script>
+</body>
+</html>
