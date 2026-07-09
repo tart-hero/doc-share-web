@@ -1,55 +1,105 @@
 <nav class="navbar">
-    <a href="/" class="logo">Tài liệu Skibidi</a>
 
-    <div class="nav-center">
-        <button id="categoryBtn" class="category-btn" type="button">
-            Danh mục
+    <div class="nav-left">
+        <button id="menuBtn" class="hamburger">
+            ☰
         </button>
-
-        <form action="/documents" method="GET" class="nav-search-form">
-            <input
-                type="text"
-                name="q"
-                placeholder="Tìm kiếm tài liệu..."
-                class="search-box"
-            >
-        </form>
     </div>
+
+    <a href="/" class="logo">
+        Tài liệu Skibidi
+    </a>
 
     <div class="nav-right">
-        <a href="/documents" class="nav-link-soft">Tài liệu</a>
 
-        <% if (user && user.role === 'admin') { %>
-            <a href="/admin" class="nav-link-soft">Quản trị</a>
+        <button id="searchBtn" class="icon-btn">
+            🔍
+        </button>
+
+        <div id="searchPopup" class="search-popup">
+            <form action="/documents" method="GET">
+                <input
+                    id="searchInput"
+                    type="text"
+                    name="q"
+                    placeholder="Tìm kiếm tài liệu...">
+            </form>
+        </div>
+
+        <% if(user){ %>
+
+            <div class="user-menu">
+
+                <button id="userBtn" class="login-btn" type="button">
+                    <%= user.username %>
+                </button>
+
+                <div id="userPopup" class="user-popup">
+                    <% if (user.role === 'admin') { %>
+                        <a href="/admin">
+                            Quản trị
+                        </a>
+                    <% } %>
+                    <a href="/logout">
+                        Đăng xuất
+                    </a>
+                </div>
+
+            </div>
+
+        <% }else{ %>
+
+            <a href="/login" class="login-btn">
+                Đăng nhập
+            </a>
+
         <% } %>
 
-        <% if(user) { %>
-            <a href="/upload" class="nav-link-soft">Đăng tài liệu</a>
-            <span class="welcome">Xin chào, <%= user.username %></span>
-            <a href="/logout">Đăng xuất</a>
-        <% } else { %>
-            <a href="/register" class="nav-link-soft">Đăng ký</a>
-            <a href="/login">Đăng nhập</a>
-        <% } %>
     </div>
-</nav>
 
-<div id="megaMenu" class="mega-menu">
-    <div class="mega-container">
+    <div class="sidebar-overlay"></div>
+
+    <aside class="sidebar">
+
+        <div class="sidebar-search">
+            <form action="/documents" method="GET">
+                <input
+                    type="text"
+                    name="q"
+                    placeholder="Tìm kiếm tài liệu...">
+            </form>
+        </div>
+
+        <a href="/documents" class="sidebar-link sidebar-all-docs">
+            Tất cả tài liệu
+        </a>
+
         <% categories.forEach(category => { %>
-            <div class="mega-column">
-                <h3><%= category.title %></h3>
-
-                <ul>
+            <div class="menu-group">
+                <button class="dropdown-btn">
+                    <%= category.title %>
+                    <span>▼</span>
+                </button>
+                <div class="submenu">
                     <% category.subjects.forEach(subject => { %>
-                        <li>
-                            <a href="/documents?category=<%= category.id %>&q=<%= encodeURIComponent(subject) %>">
-                                <%= subject %>
-                            </a>
-                        </li>
+                        <a href="/documents?category=<%= category.id %>&q=<%= encodeURIComponent(subject) %>">
+                            <%= subject %>
+                        </a>
                     <% }) %>
-                </ul>
+                </div>
             </div>
         <% }) %>
-    </div>
-</div>
+
+        <% if (user) { %>
+            <a href="/upload" class="sidebar-link">
+                Đăng tài liệu
+            </a>
+        <% } %>
+
+        <a href="/contact" class="sidebar-link">
+            Liên hệ
+        </a>
+
+    </aside>
+
+</nav>

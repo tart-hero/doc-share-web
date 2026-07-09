@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản lý tài khoản</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <%- include('./partials/navbar') %>
+
+    <main class="container">
+        <section class="page-hero compact-hero">
+            <div>
+                <p class="eyebrow">Admin Users</p>
+                <h1>Quản lý tài khoản người dùng</h1>
+                <p class="hero-copy">Cập nhật thông tin cá nhân, tên đăng nhập và phân quyền admin/user.</p>
+            </div>
+        </section>
+
+        <% if (success) { %>
+            <p class="status-message success-message"><%= success %></p>
+        <% } %>
+
+        <% if (error) { %>
+            <p class="status-message error-message"><%= error %></p>
+        <% } %>
+
+        <section class="admin-document-card">
+            <h2 class="admin-form-title">Tạo tài khoản mới</h2>
+            <form action="/admin/users/create" method="POST" class="upload-form slim-form">
+                <div class="form-grid">
+                    <label>
+                        Họ và tên
+                        <input type="text" name="fullName" value="<%= formData.fullName || '' %>" required>
+                    </label>
+
+                    <label>
+                        Email
+                        <input type="email" name="email" value="<%= formData.email || '' %>" required>
+                    </label>
+
+                    <label>
+                        Số điện thoại
+                        <input type="text" name="phone" value="<%= formData.phone || '' %>">
+                    </label>
+
+                    <label>
+                        Tên đăng nhập
+                        <input type="text" name="username" value="<%= formData.username || '' %>" required>
+                    </label>
+
+                    <label>
+                        Mật khẩu
+                        <input type="password" name="password" required>
+                    </label>
+
+                    <label>
+                        Vai trò
+                        <select name="role" required>
+                            <option value="user" <%= formData.role === 'user' ? 'selected' : '' %>>User</option>
+                            <option value="admin" <%= formData.role === 'admin' ? 'selected' : '' %>>Admin</option>
+                        </select>
+                    </label>
+                </div>
+
+                <button type="submit" class="primary-btn">Tạo tài khoản</button>
+            </form>
+        </section>
+
+        <section class="admin-document-list">
+            <% users.forEach(item => { %>
+                <article class="admin-document-card">
+                    <form action="/admin/users/<%= item.id %>/update" method="POST" class="upload-form slim-form">
+                        <div class="form-grid">
+                            <label>
+                                Họ và tên
+                                <input type="text" name="fullName" value="<%= item.fullName %>" required>
+                            </label>
+
+                            <label>
+                                Email
+                                <input type="email" name="email" value="<%= item.email || '' %>" required>
+                            </label>
+
+                            <label>
+                                Số điện thoại
+                                <input type="text" name="phone" value="<%= item.phone || '' %>">
+                            </label>
+
+                            <label>
+                                Tên đăng nhập
+                                <input type="text" name="username" value="<%= item.username %>" required>
+                            </label>
+
+                            <label>
+                                Vai trò
+                                <select name="role" required>
+                                    <option value="user" <%= item.role === 'user' ? 'selected' : '' %>>User</option>
+                                    <option value="admin" <%= item.role === 'admin' ? 'selected' : '' %>>Admin</option>
+                                </select>
+                            </label>
+                        </div>
+
+                        <div class="admin-actions">
+                            <button type="submit" class="primary-btn">Lưu tài khoản</button>
+                            <span class="helper-text">Tạo lúc <%= new Date(item.createdAt).toLocaleString('vi-VN') %></span>
+                        </div>
+                    </form>
+
+                    <form action="/admin/users/<%= item.id %>/delete" method="POST" class="inline-delete-form">
+                        <button type="submit" class="danger-btn">Xóa tài khoản</button>
+                    </form>
+                </article>
+            <% }) %>
+        </section>
+    </main>
+
+    <script src="/js/navbar.js"></script>
+</body>
+</html>

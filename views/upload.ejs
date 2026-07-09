@@ -14,7 +14,7 @@
             <div>
                 <p class="eyebrow">Đăng tài liệu</p>
                 <h1>Thêm tài liệu mới vào hệ thống</h1>
-                <p class="hero-copy">Hỗ trợ tải lên tệp `pdf`, `docx`, `pptx` mà không dùng thư viện upload ngoài.</p>
+                <p class="hero-copy">Hỗ trợ tải lên tệp PDF, DOCX, PPTX hoặc lưu link Google Drive.</p>
             </div>
         </section>
 
@@ -52,9 +52,14 @@
 
                 <label>
                     Chọn tệp
-                    <input type="file" id="documentFile" accept=".pdf,.docx,.pptx" required>
+                    <input type="file" id="documentFile" accept=".pdf,.docx,.pptx">
                 </label>
             </div>
+
+            <label>
+                Link Google Drive
+                <input type="url" name="driveLink" id="driveLink" placeholder="https://drive.google.com/..." value="<%= formData.driveLink || '' %>">
+            </label>
 
             <label>
                 Mô tả ngắn
@@ -70,7 +75,7 @@
             <input type="hidden" name="mimeType" id="mimeType" value="<%= formData.mimeType || '' %>">
             <input type="hidden" name="fileData" id="fileData" value="<%= formData.fileData || '' %>">
 
-            <p class="helper-text">Dung lượng tối đa 10MB cho mỗi tài liệu.</p>
+            <p class="helper-text">Chọn một trong hai: tệp tối đa 10MB hoặc link Google Drive công khai.</p>
             <button type="submit" class="primary-btn">Tải tài liệu lên</button>
         </form>
     </main>

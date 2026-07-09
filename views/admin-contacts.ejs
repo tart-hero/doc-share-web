@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ý kiến liên hệ</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <%- include('./partials/navbar') %>
+
+    <main class="container">
+        <section class="page-hero compact-hero">
+            <div>
+                <p class="eyebrow">Admin Contacts</p>
+                <h1>Ý kiến liên hệ</h1>
+                <p class="hero-copy">Xem thông tin người gửi, nội dung liên hệ và thời gian gửi từ MongoDB.</p>
+            </div>
+        </section>
+
+        <% if (success) { %>
+            <p class="status-message success-message"><%= success %></p>
+        <% } %>
+
+        <section class="comment-list">
+            <% if (contacts.length === 0) { %>
+                <article class="empty-state">
+                    <h3>Chưa có ý kiến liên hệ nào</h3>
+                </article>
+            <% } %>
+
+            <% contacts.forEach(contact => { %>
+                <article class="comment-card admin-comment-card">
+                    <div class="comment-head">
+                        <div>
+                            <h3><%= contact.name %></h3>
+                            <p><%= contact.email %></p>
+                        </div>
+                        <span class="comment-date"><%= new Date(contact.createdAt).toLocaleString('vi-VN') %></span>
+                    </div>
+                    <p><%= contact.message %></p>
+                    <form action="/admin/contacts/<%= contact.id %>/delete" method="POST">
+                        <button type="submit" class="danger-btn">Xóa ý kiến</button>
+                    </form>
+                </article>
+            <% }) %>
+        </section>
+    </main>
+
+    <script src="/js/navbar.js"></script>
+</body>
+</html>

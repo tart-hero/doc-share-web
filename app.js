@@ -3,6 +3,7 @@ const path = require('path');
 const session = require('express-session');
 const bcrypt = require('bcrypt');
 const { randomUUID } = require('crypto');
+const { connectMongoDB } = require('./lib/mongodb');
 
 const {
     filePaths,
@@ -14,17 +15,21 @@ const {
     getDocumentById,
     getDocuments,
     getSiteData,
+    getUserById,
     getUsers,
     createComment,
     createContact,
     createDocument,
     createUser,
     deleteComment,
+    deleteContact,
     deleteDocument,
+    deleteUser,
     incrementDocumentView,
     incrementSiteViews,
     updateDocument,
-    updateSiteData
+    updateSiteData,
+    updateUser
 } = require('./lib/database');
 
 const app = express();
@@ -46,7 +51,6 @@ app.use(session({
 
 app.use(async (req, res, next) => {
     try {
-        await ensureSeedData();
         res.locals.user = req.session.user || null;
         res.locals.categories = await getCategories();
         res.locals.siteData = await getSiteData();
@@ -82,6 +86,10 @@ function requireAdmin(req, res, next) {
 
 function getExtension(fileName) {
     return fileName.split('.').pop().toLowerCase();
+}
+
+function isGoogleDriveLink(value) {
+    return /^https:\/\/(drive|docs)\.google\.com\/.+/i.test(value);
 }
 
 async function trackSiteView(req, res, next) {
@@ -122,6 +130,18 @@ app.get('/', trackSiteView, async (req, res, next) => {
     }
 });
 
+app.get('/contact', trackSiteView, async (req, res, next) => {
+    try {
+        res.render('contact', {
+            homeContent: res.locals.siteData.homeContent,
+            contactSuccess: req.query.contactSuccess || null,
+            contactError: null
+        });
+    } catch (error) {
+        next(error);
+    }
+});
+
 app.post('/contact', async (req, res, next) => {
     try {
         const name = normalizeText(req.body.name);
@@ -129,14 +149,8 @@ app.post('/contact', async (req, res, next) => {
         const message = normalizeText(req.body.message);
 
         if (!name || !email || !message) {
-            const categories = await getCategories();
-            const documentItems = (await getDocuments()).slice(0, 6);
-
-            return res.status(400).render('home', {
-                categories,
-                documentItems,
+            return res.status(400).render('contact', {
                 homeContent: res.locals.siteData.homeContent,
-                adPopup: res.locals.siteData.adPopup,
                 contactSuccess: null,
                 contactError: 'Vui lòng nhập đầy đủ họ tên, email và nội dung liên hệ.'
             });
@@ -148,7 +162,7 @@ app.post('/contact', async (req, res, next) => {
             message
         });
 
-        res.redirect('/?contactSuccess=Đã gửi ý kiến liên hệ thành công.');
+        res.redirect('/contact?contactSuccess=Đã gửi ý kiến liên hệ thành công.');
     } catch (error) {
         next(error);
     }
@@ -206,7 +220,8 @@ app.get('/documents/:id', trackSiteView, async (req, res, next) => {
             ratingAverage: averageRating(comments),
             ratingCount: comments.length,
             commentError: null,
-            commentForm: {}
+            commentForm: {},
+            canAccessFullContent: Boolean(req.session.user)
         });
     } catch (error) {
         next(error);
@@ -223,8 +238,9 @@ app.post('/documents/:id/comments', async (req, res, next) => {
             });
         }
 
-        const name = normalizeText(req.body.name);
-        const email = normalizeText(req.body.email);
+        const currentUser = req.session.user ? await getUserById(req.session.user.id) : null;
+        const name = currentUser ? currentUser.fullName : normalizeText(req.body.name);
+        const email = currentUser ? currentUser.email : normalizeText(req.body.email);
         const content = normalizeText(req.body.content);
         const rating = Number(req.body.rating);
 
@@ -237,13 +253,15 @@ app.post('/documents/:id/comments', async (req, res, next) => {
                 ratingAverage: averageRating(comments),
                 ratingCount: comments.length,
                 commentError: 'Vui lòng nhập đầy đủ tên, email, nội dung và điểm đánh giá từ 1 đến 5.',
-                commentForm: req.body
+                commentForm: req.body,
+                canAccessFullContent: Boolean(req.session.user)
             });
         }
 
         await createComment({
             documentId: documentItem.id,
             documentTitle: documentItem.title,
+            userId: currentUser ? currentUser.id : '',
             name,
             email,
             content,
@@ -271,36 +289,55 @@ app.post('/upload', requireAuth, async (req, res, next) => {
         const categoryId = normalizeText(req.body.categoryId);
         const description = normalizeText(req.body.description);
         const content = normalizeText(req.body.content);
+        const driveLink = normalizeText(req.body.driveLink);
         const fileName = normalizeText(req.body.fileName);
         const mimeType = normalizeText(req.body.mimeType);
         const fileData = req.body.fileData || '';
+        const sourceType = driveLink ? 'google-drive' : 'file';
 
-        if (!title || !subject || !categoryId || !description || !content || !fileName || !fileData) {
+        if (!title || !subject || !categoryId || !description || !content || (sourceType === 'file' && (!fileName || !fileData))) {
             return res.status(400).render('upload', {
-                error: 'Vui lòng nhập đầy đủ thông tin và chọn tệp tài liệu.',
+                error: 'Vui lòng nhập đầy đủ thông tin và chọn tệp hoặc nhập link Google Drive.',
                 success: null,
                 formData: req.body
             });
         }
 
-        const extension = getExtension(fileName);
-
-        if (!ALLOWED_EXTENSIONS.includes(extension)) {
+        if (sourceType === 'google-drive' && !isGoogleDriveLink(driveLink)) {
             return res.status(400).render('upload', {
-                error: 'Chỉ hỗ trợ tệp PDF, DOCX hoặc PPTX.',
+                error: 'Link Google Drive không hợp lệ.',
                 success: null,
                 formData: req.body
             });
         }
 
-        const buffer = Buffer.from(fileData, 'base64');
+        let buffer = null;
+        let storedFileName = '';
+        let fileSize = 0;
 
-        if (buffer.length > MAX_FILE_SIZE) {
-            return res.status(400).render('upload', {
-                error: 'Kích thước tệp vượt quá 10MB.',
-                success: null,
-                formData: req.body
-            });
+        if (sourceType === 'file') {
+            const extension = getExtension(fileName);
+
+            if (!ALLOWED_EXTENSIONS.includes(extension)) {
+                return res.status(400).render('upload', {
+                    error: 'Chỉ hỗ trợ tệp PDF, DOCX hoặc PPTX.',
+                    success: null,
+                    formData: req.body
+                });
+            }
+
+            buffer = Buffer.from(fileData, 'base64');
+
+            if (buffer.length > MAX_FILE_SIZE) {
+                return res.status(400).render('upload', {
+                    error: 'Kích thước tệp vượt quá 10MB.',
+                    success: null,
+                    formData: req.body
+                });
+            }
+
+            storedFileName = `${randomUUID()}.${extension}`;
+            fileSize = buffer.length;
         }
 
         const category = res.locals.categories.find((item) => item.id === categoryId);
@@ -313,8 +350,6 @@ app.post('/upload', requireAuth, async (req, res, next) => {
             });
         }
 
-        const storedFileName = `${randomUUID()}.${extension}`;
-
         await createDocument({
             title,
             subject,
@@ -322,12 +357,15 @@ app.post('/upload', requireAuth, async (req, res, next) => {
             categoryName: category.title,
             description,
             content,
+            sourceType,
+            driveLink,
             originalFileName: fileName,
             storedFileName,
             mimeType,
             fileBuffer: buffer,
-            fileSize: buffer.length,
-            uploader: req.session.user.username
+            fileSize,
+            uploader: req.session.user.username,
+            uploaderId: req.session.user.id
         });
 
         res.redirect('/upload?success=Tải tài liệu lên thành công.');
@@ -335,15 +373,22 @@ app.post('/upload', requireAuth, async (req, res, next) => {
         next(error);
     }
 });
-
 app.get('/download/:id', async (req, res, next) => {
     try {
+        if (!req.session.user) {
+            return res.redirect('/login');
+        }
+
         const documentItem = await getDocumentById(req.params.id);
 
         if (!documentItem) {
             return res.status(404).render('not-found', {
                 message: 'Tài liệu không tồn tại để tải xuống.'
             });
+        }
+
+        if (documentItem.sourceType === 'google-drive' && documentItem.driveLink) {
+            return res.redirect(documentItem.driveLink);
         }
 
         if (!documentItem.storedFileName) {
@@ -487,9 +532,111 @@ app.post('/admin/comments/:id/delete', requireAdmin, async (req, res, next) => {
     }
 });
 
+app.get('/admin/users', requireAdmin, trackSiteView, async (req, res, next) => {
+    try {
+        res.render('admin-users', {
+            users: await getUsers(),
+            success: req.query.success || null,
+            error: null,
+            formData: {}
+        });
+    } catch (error) {
+        next(error);
+    }
+});
+
+app.post('/admin/users/create', requireAdmin, async (req, res, next) => {
+    try {
+        const fullName = normalizeText(req.body.fullName);
+        const email = normalizeText(req.body.email);
+        const phone = normalizeText(req.body.phone);
+        const username = normalizeText(req.body.username);
+        const password = req.body.password || '';
+        const role = normalizeText(req.body.role) || 'user';
+
+        if (!fullName || !email || !username || password.length < 6) {
+            return res.status(400).render('admin-users', {
+                users: await getUsers(),
+                success: null,
+                error: 'Vui lòng nhập đủ họ tên, email, username và mật khẩu tối thiểu 6 ký tự.',
+                formData: req.body
+            });
+        }
+
+        const hashedPassword = await bcrypt.hash(password, 10);
+        await createUser({
+            fullName,
+            email,
+            phone,
+            username,
+            password: hashedPassword,
+            role
+        });
+
+        res.redirect('/admin/users?success=Đã tạo tài khoản.');
+    } catch (error) {
+        next(error);
+    }
+});
+
+app.post('/admin/users/:id/update', requireAdmin, async (req, res, next) => {
+    try {
+        await updateUser(req.params.id, {
+            fullName: normalizeText(req.body.fullName),
+            email: normalizeText(req.body.email),
+            phone: normalizeText(req.body.phone),
+            username: normalizeText(req.body.username),
+            role: normalizeText(req.body.role)
+        });
+
+        res.redirect('/admin/users?success=Đã cập nhật tài khoản.');
+    } catch (error) {
+        next(error);
+    }
+});
+
+app.post('/admin/users/:id/delete', requireAdmin, async (req, res, next) => {
+    try {
+        if (req.params.id === req.session.user.id) {
+            return res.status(400).render('admin-users', {
+                users: await getUsers(),
+                success: null,
+                error: 'Không thể xóa chính tài khoản admin đang đăng nhập.',
+                formData: {}
+            });
+        }
+
+        await deleteUser(req.params.id);
+        res.redirect('/admin/users?success=Đã xóa tài khoản.');
+    } catch (error) {
+        next(error);
+    }
+});
+
+app.get('/admin/contacts', requireAdmin, trackSiteView, async (req, res, next) => {
+    try {
+        res.render('admin-contacts', {
+            contacts: await getContacts(),
+            success: req.query.success || null
+        });
+    } catch (error) {
+        next(error);
+    }
+});
+
+app.post('/admin/contacts/:id/delete', requireAdmin, async (req, res, next) => {
+    try {
+        await deleteContact(req.params.id);
+        res.redirect('/admin/contacts?success=Đã xóa ý kiến liên hệ.');
+    } catch (error) {
+        next(error);
+    }
+});
+
 app.get('/login', trackSiteView, (req, res) => {
     res.render('login', {
-        error: null
+        error: null,
+        success: req.query.success || null
     });
 });
 
@@ -502,7 +649,8 @@ app.post('/login', async (req, res, next) => {
 
         if (!user) {
             return res.status(400).render('login', {
-                error: 'Sai tên đăng nhập hoặc mật khẩu.'
+                error: 'Sai tên đăng nhập hoặc mật khẩu.',
+                success: null
             });
         }
 
@@ -510,12 +658,15 @@ app.post('/login', async (req, res, next) => {
 
         if (!match) {
             return res.status(400).render('login', {
-                error: 'Sai tên đăng nhập hoặc mật khẩu.'
+                error: 'Sai tên đăng nhập hoặc mật khẩu.',
+                success: null
             });
         }
 
         req.session.user = {
             id: user.id,
+            fullName: user.fullName,
+            email: user.email,
             username: user.username,
             role: user.role
         };
@@ -536,11 +687,13 @@ app.get('/register', trackSiteView, (req, res) => {
 app.post('/register', async (req, res, next) => {
     try {
         const fullName = normalizeText(req.body.fullName);
+        const email = normalizeText(req.body.email);
+        const phone = normalizeText(req.body.phone);
         const username = normalizeText(req.body.username);
         const password = req.body.password || '';
         const confirmPassword = req.body.confirmPassword || '';
 
-        if (!fullName || !username || !password || !confirmPassword) {
+        if (!fullName || !email || !username || !password || !confirmPassword) {
             return res.status(400).render('register', {
                 error: 'Vui lòng nhập đầy đủ thông tin đăng ký.',
                 formData: req.body
@@ -561,7 +714,8 @@ app.post('/register', async (req, res, next) => {
             });
         }
 
-        const existingUser = (await getUsers()).find((item) => item.username === username);
+        const users = await getUsers();
+        const existingUser = users.find((item) => item.username === username);
 
         if (existingUser) {
             return res.status(400).render('register', {
@@ -570,15 +724,26 @@ app.post('/register', async (req, res, next) => {
             });
         }
 
+        const existingEmail = users.find((item) => item.email && item.email.toLowerCase() === email.toLowerCase());
+
+        if (existingEmail) {
+            return res.status(400).render('register', {
+                error: 'Email này đã được đăng ký sử dụng.',
+                formData: req.body
+            });
+        }
+
         const hashedPassword = await bcrypt.hash(password, 10);
         await createUser({
             fullName,
+            email,
+            phone,
             username,
             password: hashedPassword,
             role: 'user'
         });
 
-        res.redirect('/login');
+        res.redirect('/login?success=Đăng ký tài khoản thành công! Vui lòng đăng nhập.');
     } catch (error) {
         next(error);
     }
@@ -602,6 +767,19 @@ app.use((error, req, res, next) => {
     });
 });
 
-app.listen(PORT, () => {
-    console.log(`Server running at http://localhost:${PORT}`);
-});
+async function startServer() {
+    try {
+        await connectMongoDB();
+        await ensureSeedData();
+
+        app.listen(PORT, () => {
+            console.log(`Server running at http://localhost:${PORT}`);
+        });
+    } catch (error) {
+        console.error('Cannot start server:', error.message);
+        process.exit(1);
+    }
+}
+
+startServer();
+

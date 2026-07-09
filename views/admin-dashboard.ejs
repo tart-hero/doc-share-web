@@ -14,7 +14,7 @@
             <div>
                 <p class="eyebrow">Admin Dashboard</p>
                 <h1>Quản trị website chia sẻ tài liệu</h1>
-                <p class="hero-copy">Theo dõi lượt xem, quản lý nội dung, tài liệu, bình luận và ý kiến liên hệ từ người dùng.</p>
+                <p class="hero-copy">Theo dõi lượt xem, quản lý tài khoản, nội dung, tài liệu, bình luận và ý kiến liên hệ từ người dùng.</p>
             </div>
         </section>
 
@@ -22,7 +22,7 @@
             <article class="stat-card">
                 <p>Tổng lượt xem website</p>
                 <h2><%= siteData.stats.totalViews %></h2>
-                <small>Lưu tại: <%= dataFilePaths.site %> → `stats.totalViews`</small>
+                <small>Lưu trữ trong MongoDB</small>
             </article>
             <article class="stat-card">
                 <p>Tài liệu</p>
@@ -40,8 +40,10 @@
 
         <section class="admin-links">
             <a href="/admin/content" class="primary-btn">Cập nhật nội dung trang</a>
+            <a href="/admin/users" class="secondary-btn">Quản lý tài khoản</a>
             <a href="/admin/documents" class="secondary-btn">Quản lý tài liệu</a>
             <a href="/admin/comments" class="secondary-btn">Quản lý bình luận</a>
+            <a href="/admin/contacts" class="secondary-btn">Ý kiến liên hệ</a>
         </section>
 
         <section class="admin-panel">

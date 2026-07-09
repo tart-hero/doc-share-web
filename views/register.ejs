@@ -24,6 +24,21 @@
             >
 
             <input
+                type="email"
+                name="email"
+                placeholder="Email"
+                value="<%= formData.email || '' %>"
+                required
+            >
+
+            <input
+                type="tel"
+                name="phone"
+                placeholder="Số điện thoại"
+                value="<%= formData.phone || '' %>"
+            >
+
+            <input
                 type="text"
                 name="username"
                 placeholder="Tên đăng nhập"

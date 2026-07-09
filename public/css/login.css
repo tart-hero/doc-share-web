@@ -72,6 +72,16 @@ body {
     padding: 12px;
 }
 
+.success {
+    color: #0f7a42;
+    margin-bottom: 20px;
+    text-align: center;
+    background: #e5fff1;
+    border-radius: 12px;
+    padding: 12px;
+    font-weight: bold;
+}
+
 .switch-auth {
     margin-top: 16px;
     text-align: center;
