@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import {
     View,
     Text,
@@ -9,9 +9,11 @@ import {
     StyleSheet,
     ScrollView
 } from 'react-native';
+import { useFocusEffect } from '@react-navigation/native';
 import { fetchDocuments, fetchCategories } from '../services/api';
+import FadeInView from '../components/FadeInView';
 
-export default function MainScreen({ onNavigate }) {
+export default function MainScreen({ navigation }) {
     const [documents, setDocuments] = useState([]);
     const [categories, setCategories] = useState([]);
     const [selectedCategory, setSelectedCategory] = useState('');
@@ -22,8 +24,14 @@ export default function MainScreen({ onNavigate }) {
 
     useEffect(() => {
         loadCategories();
-        loadDocuments();
-    }, [selectedCategory]);
+    }, []);
+
+    // Reload documents whenever category changes or when screen comes into focus (Slide 194)
+    useFocusEffect(
+        useCallback(() => {
+            loadDocuments();
+        }, [selectedCategory])
+    );
 
     const loadCategories = async () => {
         try {
@@ -62,7 +70,8 @@ export default function MainScreen({ onNavigate }) {
         <TouchableOpacity
             style={styles.card}
             activeOpacity={0.8}
-            onPress={() => onNavigate('Detail', { id: item.id })}
+            // Điều hướng sang màn hình chi tiết kèm theo tham số id (Slide 186)
+            onPress={() => navigation.navigate('DocDetail', { id: item.id })}
         >
             <View style={styles.tagContainer}>
                 <Text style={styles.tagText}>{item.categoryName}</Text>
@@ -79,7 +88,7 @@ export default function MainScreen({ onNavigate }) {
     );
 
     return (
-        <View style={styles.container}>
+        <FadeInView style={styles.container}>
             {/* Header */}
             <View style={styles.header}>
                 <Text style={styles.eyebrow}>Nền tảng học tập</Text>
@@ -169,7 +178,7 @@ export default function MainScreen({ onNavigate }) {
                     }
                 />
             )}
-        </View>
+        </FadeInView>
     );
 }
 

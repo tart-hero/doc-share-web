@@ -5,18 +5,36 @@ import {
     StyleSheet,
     TextInput,
     TouchableOpacity,
-    ActivityIndicator
+    ActivityIndicator,
+    ScrollView
 } from 'react-native';
-import { login } from '../services/api';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { login, register } from '../services/api';
+import FadeInView from '../components/FadeInView';
 
-export default function LoginScreen({ userSession, onLoginSuccess, onLogout, onNavigate }) {
+export default function LoginScreen({ navigation, userSession, onLoginSuccess, onLogout }) {
+    // Chế độ: Đăng nhập vs Đăng ký
+    const [isRegisterMode, setIsRegisterMode] = useState(false);
+
+    // Form Đăng nhập
     const [username, setUsername] = useState('');
     const [password, setPassword] = useState('');
+
+    // Form Đăng ký
+    const [regFullName, setRegFullName] = useState('');
+    const [regEmail, setRegEmail] = useState('');
+    const [regPhone, setRegPhone] = useState('');
+    const [regUsername, setRegUsername] = useState('');
+    const [regPassword, setRegPassword] = useState('');
+
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState('');
+    const [successMessage, setSuccessMessage] = useState('');
 
+    // Xử lý Đăng nhập
     const handleLogin = async () => {
         setError('');
+        setSuccessMessage('');
         if (!username.trim() || !password.trim()) {
             setError('Vui lòng nhập tên đăng nhập và mật khẩu.');
             return;
@@ -25,8 +43,17 @@ export default function LoginScreen({ userSession, onLoginSuccess, onLogout, onN
         setLoading(true);
         try {
             const data = await login(username.trim(), password);
-            onLoginSuccess(data.user);
-            onNavigate('Main');
+            const user = data.user;
+
+            // Lưu phiên đăng nhập bền vững vào AsyncStorage dưới dạng chuỗi JSON (Slide 230)
+            await AsyncStorage.setItem('user_session', JSON.stringify(user));
+
+            onLoginSuccess(user);
+            
+            // Chuyển sang Tab Tài liệu sau khi đăng nhập thành công (Slide 183)
+            if (navigation) {
+                navigation.navigate('Documents');
+            }
         } catch (err) {
             setError(err.message);
         } finally {
@@ -34,9 +61,61 @@ export default function LoginScreen({ userSession, onLoginSuccess, onLogout, onN
         }
     };
 
+    // Xử lý Đăng ký
+    const handleRegister = async () => {
+        setError('');
+        setSuccessMessage('');
+        if (!regFullName.trim() || !regEmail.trim() || !regUsername.trim() || !regPassword.trim()) {
+            setError('Vui lòng điền đầy đủ các trường thông tin bắt buộc.');
+            return;
+        }
+
+        setLoading(true);
+        try {
+            await register(
+                regFullName.trim(),
+                regEmail.trim(),
+                regPhone.trim(),
+                regUsername.trim(),
+                regPassword
+            );
+
+            setSuccessMessage('Đăng ký tài khoản thành công! Vui lòng đăng nhập.');
+            
+            // Đăng ký xong chuyển về màn hình đăng nhập và điền sẵn username
+            setUsername(regUsername);
+            setIsRegisterMode(false);
+
+            // Reset form đăng ký
+            setRegFullName('');
+            setRegEmail('');
+            setRegPhone('');
+            setRegUsername('');
+            setRegPassword('');
+        } catch (err) {
+            setError(err.message);
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    // Xử lý Đăng xuất
+    const handleLogout = async () => {
+        try {
+            // Xóa phiên đăng nhập khỏi AsyncStorage (Slide 235)
+            await AsyncStorage.removeItem('user_session');
+            onLogout();
+            setUsername('');
+            setPassword('');
+        } catch (err) {
+            console.error('Lỗi khi đăng xuất:', err.message);
+        }
+    };
+
+    // Màn hình trang cá nhân khi đã đăng nhập
     if (userSession) {
         return (
-            <View style={styles.container}>
+            <FadeInView style={styles.container}>
                 <View style={styles.header}>
                     <Text style={styles.eyebrow}>Tài khoản</Text>
                     <Text style={styles.headerTitle}>Hồ sơ cá nhân</Text>
@@ -62,65 +141,180 @@ export default function LoginScreen({ userSession, onLoginSuccess, onLogout, onN
                         </View>
                     ) : null}
 
-                    <TouchableOpacity style={styles.logoutBtn} onPress={onLogout}>
+                    <TouchableOpacity style={styles.logoutBtn} onPress={handleLogout}>
                         <Text style={styles.logoutBtnText}>Đăng xuất tài khoản</Text>
                     </TouchableOpacity>
                 </View>
-            </View>
+            </FadeInView>
         );
     }
 
+    // Giao diện Đăng nhập / Đăng ký
     return (
-        <View style={styles.container}>
-            <View style={styles.header}>
-                <Text style={styles.eyebrow}>Đăng nhập</Text>
-                <Text style={styles.headerTitle}>Chào mừng trở lại</Text>
-            </View>
-
-            <View style={styles.formContainer}>
-                {error ? (
-                    <View style={styles.errorBox}>
-                        <Text style={styles.errorText}>{error}</Text>
-                    </View>
-                ) : null}
-
-                <View style={styles.inputGroup}>
-                    <Text style={styles.label}>Tên đăng nhập</Text>
-                    <TextInput
-                        style={styles.input}
-                        placeholder="Nhập tên đăng nhập..."
-                        placeholderTextColor="#67568c"
-                        autoCapitalize="none"
-                        value={username}
-                        onChangeText={setUsername}
-                    />
+        <ScrollView style={styles.container} contentContainerStyle={styles.scrollContent}>
+            <FadeInView>
+                <View style={styles.header}>
+                    <Text style={styles.eyebrow}>{isRegisterMode ? 'Tạo tài khoản' : 'Đăng nhập'}</Text>
+                    <Text style={styles.headerTitle}>
+                        {isRegisterMode ? 'Đăng ký thành viên' : 'Chào mừng trở lại'}
+                    </Text>
                 </View>
 
-                <View style={styles.inputGroup}>
-                    <Text style={styles.label}>Mật khẩu</Text>
-                    <TextInput
-                        style={styles.input}
-                        placeholder="Nhập mật khẩu..."
-                        placeholderTextColor="#67568c"
-                        secureTextEntry
-                        value={password}
-                        onChangeText={setPassword}
-                    />
-                </View>
+                <View style={styles.formContainer}>
+                    {error ? (
+                        <View style={styles.errorBox}>
+                            <Text style={styles.errorText}>{error}</Text>
+                        </View>
+                    ) : null}
 
-                <TouchableOpacity
-                    style={styles.button}
-                    onPress={handleLogin}
-                    disabled={loading}
-                >
-                    {loading ? (
-                        <ActivityIndicator size="small" color="#1f1235" />
+                    {successMessage ? (
+                        <View style={styles.successBox}>
+                            <Text style={styles.successText}>{successMessage}</Text>
+                        </View>
+                    ) : null}
+
+                    {isRegisterMode ? (
+                        /* ================= FORM ĐĂNG KÝ ================= */
+                        <View>
+                            <View style={styles.inputGroup}>
+                                <Text style={styles.label}>Họ và tên *</Text>
+                                <TextInput
+                                    style={styles.input}
+                                    placeholder="Nhập họ và tên..."
+                                    placeholderTextColor="#67568c"
+                                    value={regFullName}
+                                    onChangeText={setRegFullName}
+                                />
+                            </View>
+
+                            <View style={styles.inputGroup}>
+                                <Text style={styles.label}>Email *</Text>
+                                <TextInput
+                                    style={styles.input}
+                                    placeholder="Nhập email..."
+                                    placeholderTextColor="#67568c"
+                                    keyboardType="email-address"
+                                    autoCapitalize="none"
+                                    value={regEmail}
+                                    onChangeText={setRegEmail}
+                                />
+                            </View>
+
+                            <View style={styles.inputGroup}>
+                                <Text style={styles.label}>Số điện thoại</Text>
+                                <TextInput
+                                    style={styles.input}
+                                    placeholder="Nhập số điện thoại (tùy chọn)..."
+                                    placeholderTextColor="#67568c"
+                                    keyboardType="phone-pad"
+                                    value={regPhone}
+                                    onChangeText={setRegPhone}
+                                />
+                            </View>
+
+                            <View style={styles.inputGroup}>
+                                <Text style={styles.label}>Tên đăng nhập *</Text>
+                                <TextInput
+                                    style={styles.input}
+                                    placeholder="Nhập tên đăng nhập..."
+                                    placeholderTextColor="#67568c"
+                                    autoCapitalize="none"
+                                    value={regUsername}
+                                    onChangeText={setRegUsername}
+                                />
+                            </View>
+
+                            <View style={styles.inputGroup}>
+                                <Text style={styles.label}>Mật khẩu *</Text>
+                                <TextInput
+                                    style={styles.input}
+                                    placeholder="Nhập mật khẩu..."
+                                    placeholderTextColor="#67568c"
+                                    secureTextEntry
+                                    value={regPassword}
+                                    onChangeText={setRegPassword}
+                                />
+                            </View>
+
+                            <TouchableOpacity
+                                style={styles.button}
+                                onPress={handleRegister}
+                                disabled={loading}
+                            >
+                                {loading ? (
+                                    <ActivityIndicator size="small" color="#1f1235" />
+                                ) : (
+                                    <Text style={styles.buttonText}>Đăng ký ngay</Text>
+                                )}
+                            </TouchableOpacity>
+
+                            <TouchableOpacity
+                                style={styles.switchMode}
+                                onPress={() => {
+                                    setIsRegisterMode(false);
+                                    setError('');
+                                }}
+                            >
+                                <Text style={styles.switchModeText}>
+                                    Đã có tài khoản? <Text style={styles.boldText}>Đăng nhập</Text>
+                                </Text>
+                            </TouchableOpacity>
+                        </View>
                     ) : (
-                        <Text style={styles.buttonText}>Đăng nhập</Text>
+                        /* ================= FORM ĐĂNG NHẬP ================= */
+                        <View>
+                            <View style={styles.inputGroup}>
+                                <Text style={styles.label}>Tên đăng nhập</Text>
+                                <TextInput
+                                    style={styles.input}
+                                    placeholder="Nhập tên đăng nhập..."
+                                    placeholderTextColor="#67568c"
+                                    autoCapitalize="none"
+                                    value={username}
+                                    onChangeText={setUsername}
+                                />
+                            </View>
+
+                            <View style={styles.inputGroup}>
+                                <Text style={styles.label}>Mật khẩu</Text>
+                                <TextInput
+                                    style={styles.input}
+                                    placeholder="Nhập mật khẩu..."
+                                    placeholderTextColor="#67568c"
+                                    secureTextEntry
+                                    value={password}
+                                    onChangeText={setPassword}
+                                />
+                            </View>
+
+                            <TouchableOpacity
+                                style={styles.button}
+                                onPress={handleLogin}
+                                disabled={loading}
+                            >
+                                {loading ? (
+                                    <ActivityIndicator size="small" color="#1f1235" />
+                                ) : (
+                                    <Text style={styles.buttonText}>Đăng nhập</Text>
+                                )}
+                            </TouchableOpacity>
+
+                            <TouchableOpacity
+                                style={styles.switchMode}
+                                onPress={() => {
+                                    setIsRegisterMode(true);
+                                    setError('');
+                                }}
+                            >
+                                <Text style={styles.switchModeText}>
+                                    Chưa có tài khoản? <Text style={styles.boldText}>Đăng ký ngay</Text>
+                                </Text>
+                            </TouchableOpacity>
+                        </View>
                     )}
-                </TouchableOpacity>
-            </View>
-        </View>
+                </View>
+            </FadeInView>
+        </ScrollView>
     );
 }
 
@@ -128,11 +322,15 @@ const styles = StyleSheet.create({
     container: {
         flex: 1,
         backgroundColor: '#fffcf9',
+    },
+    scrollContent: {
         padding: 20,
+        paddingBottom: 40,
     },
     header: {
-        marginBottom: 30,
+        marginBottom: 24,
         marginTop: 10,
+        paddingHorizontal: 20,
     },
     eyebrow: {
         color: '#ff6e6c',
@@ -160,7 +358,7 @@ const styles = StyleSheet.create({
         elevation: 3,
     },
     inputGroup: {
-        marginBottom: 18,
+        marginBottom: 16,
     },
     label: {
         fontSize: 14,
@@ -191,6 +389,18 @@ const styles = StyleSheet.create({
         fontWeight: 'bold',
         fontSize: 16,
     },
+    switchMode: {
+        marginTop: 20,
+        alignItems: 'center',
+    },
+    switchModeText: {
+        fontSize: 14,
+        color: '#67568c',
+    },
+    boldText: {
+        fontWeight: 'bold',
+        color: '#ff6e6c',
+    },
     errorBox: {
         backgroundColor: '#ffeaea',
         borderWidth: 1,
@@ -205,6 +415,20 @@ const styles = StyleSheet.create({
         fontWeight: 'bold',
         textAlign: 'center',
     },
+    successBox: {
+        backgroundColor: '#e5fff1',
+        borderWidth: 1,
+        borderColor: '#a3f2c3',
+        borderRadius: 12,
+        padding: 14,
+        marginBottom: 18,
+    },
+    successText: {
+        color: '#0f7a42',
+        fontSize: 14,
+        fontWeight: 'bold',
+        textAlign: 'center',
+    },
     profileCard: {
         backgroundColor: '#ffffff',
         borderWidth: 1.5,
@@ -212,6 +436,12 @@ const styles = StyleSheet.create({
         borderRadius: 24,
         padding: 24,
         alignItems: 'center',
+        marginHorizontal: 20,
+        shadowColor: '#1f1235',
+        shadowOffset: { width: 0, height: 8 },
+        shadowOpacity: 0.05,
+        shadowRadius: 15,
+        elevation: 3,
     },
     avatar: {
         width: 80,

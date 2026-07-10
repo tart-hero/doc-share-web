@@ -85,6 +85,21 @@ export async function login(username, password) {
     return response.json();
 }
 
+export async function register(fullName, email, phone, username, password) {
+    const response = await fetchWithTimeout(`${API_BASE_URL}/api/register`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ fullName, email, phone, username, password })
+    });
+    if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.error || 'Lỗi đăng ký tài khoản.');
+    }
+    return response.json();
+}
+
 export async function submitContact(name, email, message) {
     const response = await fetchWithTimeout(`${API_BASE_URL}/api/contact`, {
         method: 'POST',

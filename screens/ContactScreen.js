@@ -9,6 +9,7 @@ import {
     ActivityIndicator
 } from 'react-native';
 import { fetchSiteData, submitContact } from '../services/api';
+import FadeInView from '../components/FadeInView';
 
 export default function ContactScreen({ userSession }) {
     const [siteData, setSiteData] = useState(null);
@@ -92,87 +93,89 @@ export default function ContactScreen({ userSession }) {
 
     return (
         <ScrollView style={styles.container} contentContainerStyle={styles.scrollContent}>
-            {/* Header */}
-            <View style={styles.header}>
-                <Text style={styles.eyebrow}>Liên hệ</Text>
-                <Text style={styles.headerTitle}>Giới thiệu & Hỗ trợ</Text>
-            </View>
-
-            {/* Info Panel (About) */}
-            <View style={styles.panel}>
-                <Text style={styles.panelEyebrow}>Giới thiệu</Text>
-                <Text style={styles.panelTitle}>{homeContent.aboutTitle}</Text>
-                <Text style={styles.panelText}>{homeContent.aboutText}</Text>
-            </View>
-
-            {/* Contact Panel */}
-            <View style={styles.panel}>
-                <Text style={styles.panelEyebrow}>Liên hệ</Text>
-                <Text style={styles.panelTitle}>{homeContent.contactTitle}</Text>
-                <Text style={styles.panelText}>{homeContent.contactText}</Text>
-
-                <View style={styles.contactList}>
-                    <Text style={styles.contactItem}>📧 Email: <Text style={styles.bold}>{homeContent.contactEmail}</Text></Text>
-                    <Text style={styles.contactItem}>📞 Điện thoại: <Text style={styles.bold}>{homeContent.contactPhone}</Text></Text>
-                    <Text style={styles.contactItem}>📍 Địa chỉ: <Text style={styles.bold}>{homeContent.contactAddress}</Text></Text>
-                </View>
-            </View>
-
-            {/* Opinion Form */}
-            <View style={styles.formPanel}>
-                <Text style={styles.formTitle}>Gửi ý kiến phản hồi</Text>
-                
-                {submitError ? <Text style={styles.errorMsg}>{submitError}</Text> : null}
-                {submitSuccess ? <Text style={styles.successMsg}>Đã gửi ý kiến liên hệ thành công!</Text> : null}
-
-                <View style={styles.inputGroup}>
-                    <Text style={styles.label}>Họ và tên</Text>
-                    <TextInput
-                        style={styles.input}
-                        placeholder="Nhập họ và tên..."
-                        placeholderTextColor="#67568c"
-                        value={name}
-                        onChangeText={setName}
-                    />
+            <FadeInView>
+                {/* Header */}
+                <View style={styles.header}>
+                    <Text style={styles.eyebrow}>Liên hệ</Text>
+                    <Text style={styles.headerTitle}>Giới thiệu & Hỗ trợ</Text>
                 </View>
 
-                <View style={styles.inputGroup}>
-                    <Text style={styles.label}>Email</Text>
-                    <TextInput
-                        style={styles.input}
-                        placeholder="Nhập email..."
-                        placeholderTextColor="#67568c"
-                        keyboardType="email-address"
-                        value={email}
-                        onChangeText={setEmail}
-                    />
+                {/* Info Panel (About) */}
+                <View style={styles.panel}>
+                    <Text style={styles.panelEyebrow}>Giới thiệu</Text>
+                    <Text style={styles.panelTitle}>{homeContent.aboutTitle}</Text>
+                    <Text style={styles.panelText}>{homeContent.aboutText}</Text>
                 </View>
 
-                <View style={styles.inputGroup}>
-                    <Text style={styles.label}>Ý kiến đóng góp</Text>
-                    <TextInput
-                        style={[styles.input, styles.textArea]}
-                        placeholder="Nhập nội dung tin nhắn hoặc góp ý của bạn..."
-                        placeholderTextColor="#67568c"
-                        multiline
-                        numberOfLines={5}
-                        value={message}
-                        onChangeText={setMessage}
-                    />
+                {/* Contact Panel */}
+                <View style={styles.panel}>
+                    <Text style={styles.panelEyebrow}>Liên hệ</Text>
+                    <Text style={styles.panelTitle}>{homeContent.contactTitle}</Text>
+                    <Text style={styles.panelText}>{homeContent.contactText}</Text>
+
+                    <View style={styles.contactList}>
+                        <Text style={styles.contactItem}>📧 Email: <Text style={styles.bold}>{homeContent.contactEmail}</Text></Text>
+                        <Text style={styles.contactItem}>📞 Điện thoại: <Text style={styles.bold}>{homeContent.contactPhone}</Text></Text>
+                        <Text style={styles.contactItem}>📍 Địa chỉ: <Text style={styles.bold}>{homeContent.contactAddress}</Text></Text>
+                    </View>
                 </View>
 
-                <TouchableOpacity
-                    style={styles.button}
-                    onPress={handleSubmitContact}
-                    disabled={submitLoading}
-                >
-                    {submitLoading ? (
-                        <ActivityIndicator size="small" color="#1f1235" />
-                    ) : (
-                        <Text style={styles.buttonText}>Gửi ý kiến</Text>
-                    )}
-                </TouchableOpacity>
-            </View>
+                {/* Opinion Form */}
+                <View style={styles.formPanel}>
+                    <Text style={styles.formTitle}>Gửi ý kiến phản hồi</Text>
+                    
+                    {submitError ? <Text style={styles.errorMsg}>{submitError}</Text> : null}
+                    {submitSuccess ? <Text style={styles.successMsg}>Đã gửi ý kiến liên hệ thành công!</Text> : null}
+
+                    <View style={styles.inputGroup}>
+                        <Text style={styles.label}>Họ và tên</Text>
+                        <TextInput
+                            style={styles.input}
+                            placeholder="Nhập họ và tên..."
+                            placeholderTextColor="#67568c"
+                            value={name}
+                            onChangeText={setName}
+                        />
+                    </View>
+
+                    <View style={styles.inputGroup}>
+                        <Text style={styles.label}>Email</Text>
+                        <TextInput
+                            style={styles.input}
+                            placeholder="Nhập email..."
+                            placeholderTextColor="#67568c"
+                            keyboardType="email-address"
+                            value={email}
+                            onChangeText={setEmail}
+                        />
+                    </View>
+
+                    <View style={styles.inputGroup}>
+                        <Text style={styles.label}>Ý kiến đóng góp</Text>
+                        <TextInput
+                            style={[styles.input, styles.textArea]}
+                            placeholder="Nhập nội dung tin nhắn hoặc góp ý của bạn..."
+                            placeholderTextColor="#67568c"
+                            multiline
+                            numberOfLines={5}
+                            value={message}
+                            onChangeText={setMessage}
+                        />
+                    </View>
+
+                    <TouchableOpacity
+                        style={styles.button}
+                        onPress={handleSubmitContact}
+                        disabled={submitLoading}
+                    >
+                        {submitLoading ? (
+                            <ActivityIndicator size="small" color="#1f1235" />
+                        ) : (
+                            <Text style={styles.buttonText}>Gửi ý kiến</Text>
+                        )}
+                    </TouchableOpacity>
+                </View>
+            </FadeInView>
         </ScrollView>
     );
 }
@@ -201,6 +204,7 @@ const styles = StyleSheet.create({
     },
     header: {
         marginTop: 10,
+        marginBottom: 20,
     },
     eyebrow: {
         color: '#ff6e6c',
@@ -221,6 +225,7 @@ const styles = StyleSheet.create({
         borderColor: '#e4d9f7',
         borderRadius: 24,
         padding: 24,
+        marginBottom: 20,
         shadowColor: '#1f1235',
         shadowOffset: { width: 0, height: 8 },
         shadowOpacity: 0.05,

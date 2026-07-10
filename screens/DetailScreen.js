@@ -6,13 +6,15 @@ import {
     ScrollView,
     TextInput,
     TouchableOpacity,
-    ActivityIndicator,
-    FlatList
+    ActivityIndicator
 } from 'react-native';
 import { fetchDocumentById, addComment } from '../services/api';
+import FadeInView from '../components/FadeInView';
 
-export default function DetailScreen({ routeParams, userSession, onNavigate }) {
-    const { id } = routeParams;
+export default function DetailScreen({ route, navigation, userSession }) {
+    // Đọc tham số id truyền sang từ màn hình danh sách (Slide 186)
+    const { id } = route.params;
+
     const [docData, setDocData] = useState(null);
     const [comments, setComments] = useState([]);
     const [loading, setLoading] = useState(true);
@@ -42,6 +44,7 @@ export default function DetailScreen({ routeParams, userSession, onNavigate }) {
         setLoading(true);
         setError('');
         try {
+            // Tải chi tiết tài liệu và tăng lượt xem trực tiếp qua API
             const data = await fetchDocumentById(id);
             setDocData(data.document);
             setComments(data.comments || []);
@@ -105,8 +108,8 @@ export default function DetailScreen({ routeParams, userSession, onNavigate }) {
         return (
             <View style={styles.centerContainer}>
                 <Text style={styles.errorText}>{error || 'Không tìm thấy tài liệu.'}</Text>
-                <TouchableOpacity style={styles.backButton} onPress={() => onNavigate('Main')}>
-                    <Text style={styles.backButtonText}>Quay lại trang chính</Text>
+                <TouchableOpacity style={styles.backButton} onPress={() => navigation.goBack()}>
+                    <Text style={styles.backButtonText}>Quay lại danh sách</Text>
                 </TouchableOpacity>
             </View>
         );
@@ -117,181 +120,183 @@ export default function DetailScreen({ routeParams, userSession, onNavigate }) {
         : '0.0';
 
     return (
-        <ScrollView style={styles.container} contentContainerStyle={styles.scrollContent}>
-            {/* Back to list */}
-            <TouchableOpacity style={styles.inlineBack} onPress={() => onNavigate('Main')}>
-                <Text style={styles.inlineBackText}>← Quay lại danh sách</Text>
-            </TouchableOpacity>
+        <FadeInView style={{ flex: 1 }}>
+            <ScrollView style={styles.container} contentContainerStyle={styles.scrollContent}>
+                {/* Quay về bằng bộ nhớ lịch sử Back (Slide 184) */}
+                <TouchableOpacity style={styles.inlineBack} onPress={() => navigation.goBack()}>
+                    <Text style={styles.inlineBackText}>← Quay lại danh sách</Text>
+                </TouchableOpacity>
 
-            {/* Document Header */}
-            <View style={styles.docHeader}>
-                <View style={styles.tag}>
-                    <Text style={styles.tagText}>{docData.categoryName}</Text>
+                {/* Document Header */}
+                <View style={styles.docHeader}>
+                    <View style={styles.tag}>
+                        <Text style={styles.tagText}>{docData.categoryName}</Text>
+                    </View>
+                    <Text style={styles.docTitle}>{docData.title}</Text>
+                    <Text style={styles.docSubject}>{docData.subject}</Text>
+
+                    <View style={styles.metaRow}>
+                        <Text style={styles.metaText}>👤 {docData.uploader}</Text>
+                        <Text style={styles.metaText}>👁 {docData.viewCount || 0} lượt xem</Text>
+                        <Text style={styles.metaText}>📅 {new Date(docData.createdAt).toLocaleDateString('vi-VN')}</Text>
+                    </View>
                 </View>
-                <Text style={styles.docTitle}>{docData.title}</Text>
-                <Text style={styles.docSubject}>{docData.subject}</Text>
 
-                <View style={styles.metaRow}>
-                    <Text style={styles.metaText}>👤 {docData.uploader}</Text>
-                    <Text style={styles.metaText}>👁 {docData.viewCount || 0} lượt xem</Text>
-                    <Text style={styles.metaText}>📅 {new Date(docData.createdAt).toLocaleDateString('vi-VN')}</Text>
+                {/* Document Description */}
+                <View style={styles.section}>
+                    <Text style={styles.sectionTitle}>Mô tả tóm tắt</Text>
+                    <Text style={styles.descriptionText}>{docData.description}</Text>
                 </View>
-            </View>
 
-            {/* Document Description */}
-            <View style={styles.section}>
-                <Text style={styles.sectionTitle}>Mô tả tóm tắt</Text>
-                <Text style={styles.descriptionText}>{docData.description}</Text>
-            </View>
-
-            {/* Document Content (Auth Gated) */}
-            <View style={styles.section}>
-                <Text style={styles.sectionTitle}>Nội dung tài liệu</Text>
-                {userSession ? (
-                    <View style={styles.contentBox}>
-                        <Text style={styles.contentText}>{docData.content}</Text>
-                    </View>
-                ) : (
-                    <View style={styles.lockedBox}>
-                        <Text style={styles.lockedEmoji}>🔒</Text>
-                        <Text style={styles.lockedText}>
-                            Bạn chỉ xem được tóm tắt. Vui lòng đăng nhập để xem đầy đủ tài liệu và tải xuống.
-                        </Text>
-                        <TouchableOpacity
-                            style={styles.loginBtn}
-                            onPress={() => onNavigate('Login')}
-                        >
-                            <Text style={styles.loginBtnText}>Đăng nhập ngay</Text>
-                        </TouchableOpacity>
-                    </View>
-                )}
-            </View>
-
-            {/* Comments and Ratings Header */}
-            <View style={styles.section}>
-                <View style={styles.ratingOverview}>
-                    <View>
-                        <Text style={styles.sectionTitle}>Đánh giá & Bình luận</Text>
-                        <Text style={styles.commentCount}>({comments.length} ý kiến phản hồi)</Text>
-                    </View>
-                    {comments.length > 0 && (
-                        <View style={styles.averageBox}>
-                            <Text style={styles.averageNumber}>{ratingAverage}</Text>
-                            <Text style={styles.averageStar}>★</Text>
+                {/* Document Content (Auth Gated) */}
+                <View style={styles.section}>
+                    <Text style={styles.sectionTitle}>Nội dung tài liệu</Text>
+                    {userSession ? (
+                        <View style={styles.contentBox}>
+                            <Text style={styles.contentText}>{docData.content}</Text>
+                        </View>
+                    ) : (
+                        <View style={styles.lockedBox}>
+                            <Text style={styles.lockedEmoji}>🔒</Text>
+                            <Text style={styles.lockedText}>
+                                Bạn chỉ xem được tóm tắt. Vui lòng đăng nhập để xem đầy đủ tài liệu và tải xuống.
+                            </Text>
+                            <TouchableOpacity
+                                style={styles.loginBtn}
+                                onPress={() => navigation.navigate('Account')}
+                            >
+                                <Text style={styles.loginBtnText}>Đăng nhập ngay</Text>
+                            </TouchableOpacity>
                         </View>
                     )}
                 </View>
 
-                {/* Form to submit review */}
-                <View style={styles.reviewForm}>
-                    <Text style={styles.formTitle}>Viết đánh giá của bạn</Text>
-                    
-                    {submitError ? <Text style={styles.submitError}>{submitError}</Text> : null}
-                    {submitSuccess ? <Text style={styles.submitSuccess}>Gửi bình luận thành công!</Text> : null}
-
-                    {/* Guest input fields */}
-                    {!userSession && (
-                        <View style={styles.formRow}>
-                            <TextInput
-                                style={[styles.input, styles.halfInput]}
-                                placeholder="Họ tên"
-                                placeholderTextColor="#67568c"
-                                value={name}
-                                onChangeText={setName}
-                            />
-                            <TextInput
-                                style={[styles.input, styles.halfInput]}
-                                placeholder="Email"
-                                placeholderTextColor="#67568c"
-                                value={email}
-                                keyboardType="email-address"
-                                onChangeText={setEmail}
-                            />
+                {/* Comments and Ratings Header */}
+                <View style={styles.section}>
+                    <View style={styles.ratingOverview}>
+                        <View>
+                            <Text style={styles.sectionTitle}>Đánh giá & Bình luận</Text>
+                            <Text style={styles.commentCount}>({comments.length} ý kiến phản hồi)</Text>
                         </View>
-                    )}
-
-                    {userSession && (
-                        <Text style={styles.commentAs}>
-                            Bình luận với tư cách: <Text style={styles.boldText}>{userSession.fullName}</Text>
-                        </Text>
-                    )}
-
-                    {/* Star selector */}
-                    <View style={styles.starSelectorContainer}>
-                        <Text style={styles.starLabel}>Điểm đánh giá: </Text>
-                        <View style={styles.starRow}>
-                            {[1, 2, 3, 4, 5].map((star) => (
-                                <TouchableOpacity key={star} onPress={() => setRating(star)}>
-                                    <Text style={[
-                                        styles.starIcon,
-                                        star <= rating ? styles.starIconActive : styles.starIconInactive
-                                    ]}>
-                                        ★
-                                    </Text>
-                                </TouchableOpacity>
-                            ))}
-                        </View>
-                    </View>
-
-                    {/* Comment text */}
-                    <TextInput
-                        style={[styles.input, styles.textArea]}
-                        placeholder="Nội dung ý kiến của bạn về tài liệu..."
-                        placeholderTextColor="#67568c"
-                        multiline
-                        numberOfLines={4}
-                        value={content}
-                        onChangeText={setContent}
-                    />
-
-                    <TouchableOpacity
-                        style={styles.submitBtn}
-                        onPress={handleAddComment}
-                        disabled={submitLoading}
-                    >
-                        {submitLoading ? (
-                            <ActivityIndicator size="small" color="#1f1235" />
-                        ) : (
-                            <Text style={styles.submitBtnText}>Gửi phản hồi</Text>
+                        {comments.length > 0 && (
+                            <View style={styles.averageBox}>
+                                <Text style={styles.averageNumber}>{ratingAverage}</Text>
+                                <Text style={styles.averageStar}>★</Text>
+                            </View>
                         )}
-                    </TouchableOpacity>
-                </View>
+                    </View>
 
-                {/* Comment list */}
-                <View style={styles.commentList}>
-                    {comments.map((comment) => (
-                        <View key={comment.id} style={styles.commentCard}>
-                            <View style={styles.commentHeader}>
-                                <View>
-                                    <Text style={styles.commentName}>{comment.name}</Text>
-                                    <Text style={styles.commentDate}>
-                                        {new Date(comment.createdAt).toLocaleDateString('vi-VN')}
-                                    </Text>
-                                </View>
-                                <View style={styles.commentStars}>
-                                    {Array.from({ length: 5 }).map((_, i) => (
-                                        <Text
-                                            key={i}
-                                            style={[
-                                                styles.starTiny,
-                                                i < comment.rating ? styles.starTinyActive : styles.starTinyInactive
-                                            ]}
-                                        >
+                    {/* Form to submit review */}
+                    <View style={styles.reviewForm}>
+                        <Text style={styles.formTitle}>Viết đánh giá của bạn</Text>
+                        
+                        {submitError ? <Text style={styles.submitError}>{submitError}</Text> : null}
+                        {submitSuccess ? <Text style={styles.submitSuccess}>Gửi bình luận thành công!</Text> : null}
+
+                        {/* Guest input fields */}
+                        {!userSession && (
+                            <View style={styles.formRow}>
+                                <TextInput
+                                    style={[styles.input, styles.halfInput]}
+                                    placeholder="Họ tên"
+                                    placeholderTextColor="#67568c"
+                                    value={name}
+                                    onChangeText={setName}
+                                />
+                                <TextInput
+                                    style={[styles.input, styles.halfInput]}
+                                    placeholder="Email"
+                                    placeholderTextColor="#67568c"
+                                    value={email}
+                                    keyboardType="email-address"
+                                    onChangeText={setEmail}
+                                />
+                            </View>
+                        )}
+
+                        {userSession && (
+                            <Text style={styles.commentAs}>
+                                Bình luận với tư cách: <Text style={styles.boldText}>{userSession.fullName}</Text>
+                            </Text>
+                        )}
+
+                        {/* Star selector */}
+                        <View style={styles.starSelectorContainer}>
+                            <Text style={styles.starLabel}>Điểm đánh giá: </Text>
+                            <View style={styles.starRow}>
+                                {[1, 2, 3, 4, 5].map((star) => (
+                                    <TouchableOpacity key={star} onPress={() => setRating(star)}>
+                                        <Text style={[
+                                            styles.starIcon,
+                                            star <= rating ? styles.starIconActive : styles.starIconInactive
+                                        ]}>
                                             ★
                                         </Text>
-                                    ))}
-                                </View>
+                                    </TouchableOpacity>
+                                ))}
                             </View>
-                            <Text style={styles.commentContent}>{comment.content}</Text>
                         </View>
-                    ))}
 
-                    {comments.length === 0 && (
-                        <Text style={styles.noComments}>Chưa có bình luận nào cho tài liệu này.</Text>
-                    )}
+                        {/* Comment text */}
+                        <TextInput
+                            style={[styles.input, styles.textArea]}
+                            placeholder="Nội dung ý kiến của bạn về tài liệu..."
+                            placeholderTextColor="#67568c"
+                            multiline
+                            numberOfLines={4}
+                            value={content}
+                            onChangeText={setContent}
+                        />
+
+                        <TouchableOpacity
+                            style={styles.submitBtn}
+                            onPress={handleAddComment}
+                            disabled={submitLoading}
+                        >
+                            {submitLoading ? (
+                                <ActivityIndicator size="small" color="#1f1235" />
+                            ) : (
+                                <Text style={styles.submitBtnText}>Gửi phản hồi</Text>
+                            )}
+                        </TouchableOpacity>
+                    </View>
+
+                    {/* Comment list */}
+                    <View style={styles.commentList}>
+                        {comments.map((comment) => (
+                            <View key={comment.id} style={styles.commentCard}>
+                                <View style={styles.commentHeader}>
+                                    <View>
+                                        <Text style={styles.commentName}>{comment.name}</Text>
+                                        <Text style={styles.commentDate}>
+                                            {new Date(comment.createdAt).toLocaleDateString('vi-VN')}
+                                        </Text>
+                                    </View>
+                                    <View style={styles.commentStars}>
+                                        {Array.from({ length: 5 }).map((_, i) => (
+                                            <Text
+                                                key={i}
+                                                style={[
+                                                    styles.starTiny,
+                                                    i < comment.rating ? styles.starTinyActive : styles.starTinyInactive
+                                                ]}
+                                            >
+                                                ★
+                                            </Text>
+                                        ))}
+                                    </View>
+                                </View>
+                                <Text style={styles.commentContent}>{comment.content}</Text>
+                            </View>
+                        ))}
+
+                        {comments.length === 0 && (
+                            <Text style={styles.noComments}>Chưa có bình luận nào cho tài liệu này.</Text>
+                        )}
+                    </View>
                 </View>
-            </View>
-        </ScrollView>
+            </ScrollView>
+        </FadeInView>
     );
 }
 
