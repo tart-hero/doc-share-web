@@ -5,6 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><%= documentItem.title %></title>
     <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/footer.css">
+    <link rel="stylesheet" href="/css/comment.css">
 </head>
 <body>
     <%- include('./partials/navbar') %>
@@ -51,77 +53,217 @@
         </section>
 
         <section class="comments-section" id="comments">
-            <div class="section-header">
+
+            <div class="comments-header">
                 <div>
                     <p class="eyebrow">Bình luận và đánh giá</p>
                     <h2>Ý kiến người dùng</h2>
                 </div>
-                <span class="rating-badge"><%= ratingAverage.toFixed(1) %>/5 từ <%= ratingCount %> lượt đánh giá</span>
+
+                <div class="comments-summary">
+                    <span class="summary-score">
+                        <%= ratingAverage.toFixed(1) %>
+                    </span>
+
+                    <div>
+                        <div class="summary-stars">
+                            <% for (let star = 1; star <= 5; star += 1) { %>
+                                <span class="<%= star <= Math.round(ratingAverage) ? 'active' : '' %>">
+                                    ★
+                                </span>
+                            <% } %>
+                        </div>
+
+                        <span class="summary-count">
+                            <%= ratingCount %> lượt đánh giá
+                        </span>
+                    </div>
+                </div>
             </div>
 
             <div class="comments-layout">
-                <form action="/documents/<%= documentItem.id %>/comments" method="POST" class="comment-form">
-                    <% if (commentError) { %>
-                        <p class="status-message error-message"><%= commentError %></p>
-                    <% } %>
 
-                    <% if (user) { %>
-                        <div class="comment-identity">
-                            <strong><%= user.fullName || user.username %></strong>
-                            <span>Thông tin tài khoản của bạn sẽ được dùng cho bình luận.</span>
-                        </div>
-                    <% } else { %>
-                        <label>
-                            Tên người dùng
-                            <input type="text" name="name" value="<%= commentForm.name || '' %>" required>
-                        </label>
+                <div class="comment-form-column">
+                    <form
+                        action="/documents/<%= documentItem.id %>/comments"
+                        method="POST"
+                        class="comment-form">
 
-                        <label>
-                            Email
-                            <input type="email" name="email" value="<%= commentForm.email || '' %>" required>
-                        </label>
-                    <% } %>
-
-                    <fieldset class="star-rating">
-                        <legend>Điểm đánh giá</legend>
-                        <% for (let rating = 5; rating >= 1; rating -= 1) { %>
-                            <input type="radio" id="rating-<%= rating %>" name="rating" value="<%= rating %>" <%= String(commentForm.rating || '') === String(rating) ? 'checked' : '' %> required>
-                            <label for="rating-<%= rating %>" title="<%= rating %> sao">★</label>
+                        <% if (commentError) { %>
+                            <p class="status-message error-message">
+                                <%= commentError %>
+                            </p>
                         <% } %>
-                    </fieldset>
 
-                    <label>
-                        Nội dung bình luận
-                        <textarea name="content" rows="5" required><%= commentForm.content || '' %></textarea>
-                    </label>
+                        <div class="rating-field">
+                            <p class="rating-title">
+                                Đánh giá tài liệu
+                            </p>
 
-                    <button type="submit" class="primary-btn">Gửi bình luận</button>
-                </form>
+                            <div class="star-rating" aria-label="Chọn điểm đánh giá">
 
-                <div class="comment-list">
-                    <% if (comments.length === 0) { %>
-                        <article class="empty-state">
-                            <h3>Chưa có bình luận nào</h3>
-                            <p>Hãy trở thành người đầu tiên đánh giá tài liệu này.</p>
-                        </article>
-                    <% } %>
+                                <% for (let rating = 5; rating >= 1; rating -= 1) { %>
+                                    <input
+                                        type="radio"
+                                        id="rating-<%= rating %>"
+                                        name="rating"
+                                        value="<%= rating %>"
+                                        <%= String(commentForm.rating || '') === String(rating)
+                                            ? 'checked'
+                                            : '' %>
+                                        required>
 
-                    <% comments.forEach(comment => { %>
-                        <article class="comment-card">
-                            <div class="comment-head">
-                                <div>
-                                    <h3><%= comment.name %></h3>
-                                </div>
-                                <span class="rating-badge"><%= '★'.repeat(comment.rating) %><%= '☆'.repeat(5 - comment.rating) %></span>
+                                    <label
+                                        for="rating-<%= rating %>"
+                                        title="<%= rating %> sao"
+                                        aria-label="<%= rating %> sao">
+                                        ★
+                                    </label>
+                                <% } %>
+
                             </div>
-                            <p><%= comment.content %></p>
-                            <span class="comment-date"><%= new Date(comment.createdAt).toLocaleString('vi-VN') %></span>
-                        </article>
-                    <% }) %>
+
+                            <p class="rating-helper">
+                                Nhấn vào số sao bạn muốn đánh giá.
+                            </p>
+                        </div>
+
+                        <% if (user) { %>
+
+                            <div class="comment-identity">
+                                <strong>
+                                    <%= user.fullName || user.username %>
+                                </strong>
+
+                                <span>
+                                    Thông tin tài khoản của bạn sẽ được dùng cho bình luận.
+                                </span>
+                            </div>
+
+                        <% } else { %>
+
+                            <label class="comment-field">
+                                <span>Tên người dùng</span>
+
+                                <input
+                                    type="text"
+                                    name="name"
+                                    value="<%= commentForm.name || '' %>"
+                                    placeholder="Nhập tên của bạn"
+                                    required>
+                            </label>
+
+                            <label class="comment-field">
+                                <span>Email</span>
+
+                                <input
+                                    type="email"
+                                    name="email"
+                                    value="<%= commentForm.email || '' %>"
+                                    placeholder="Nhập email"
+                                    required>
+                            </label>
+
+                        <% } %>
+
+                        <label class="comment-field">
+                            <span>Nội dung bình luận</span>
+
+                            <textarea
+                                name="content"
+                                rows="6"
+                                placeholder="Chia sẻ cảm nhận của bạn về tài liệu..."
+                                required><%= commentForm.content || '' %></textarea>
+                        </label>
+
+                        <button type="submit" class="primary-btn comment-submit-btn">
+                            Gửi đánh giá
+                        </button>
+
+                    </form>
                 </div>
+
+                <div class="comment-list-column">
+
+                    <div class="comment-list-header">
+                        <h3>
+                            Bình luận
+                        </h3>
+
+                        <span>
+                            <%= comments.length %> bình luận
+                        </span>
+                    </div>
+
+                    <div class="comment-list">
+
+                        <% if (comments.length === 0) { %>
+
+                            <article class="comment-empty-state">
+                                <div class="comment-empty-icon">
+                                    ★
+                                </div>
+
+                                <h3>Chưa có bình luận nào</h3>
+
+                                <p>
+                                    Hãy trở thành người đầu tiên đánh giá tài liệu này.
+                                </p>
+                            </article>
+
+                        <% } %>
+
+                        <% comments.forEach(comment => { %>
+
+                            <article class="comment-card">
+
+                                <div class="comment-head">
+
+                                    <div class="comment-user">
+                                        <div class="comment-avatar">
+                                            <%= comment.name
+                                                ? comment.name.charAt(0).toUpperCase()
+                                                : 'U' %>
+                                        </div>
+
+                                        <div>
+                                            <h3><%= comment.name %></h3>
+
+                                            <span class="comment-date">
+                                                <%= new Date(comment.createdAt)
+                                                    .toLocaleString('vi-VN') %>
+                                            </span>
+                                        </div>
+                                    </div>
+
+                                    <div
+                                        class="comment-stars"
+                                        aria-label="<%= comment.rating %> trên 5 sao">
+
+                                        <% for (let star = 1; star <= 5; star += 1) { %>
+                                            <span class="<%= star <= comment.rating ? 'active' : '' %>">
+                                                ★
+                                            </span>
+                                        <% } %>
+
+                                    </div>
+
+                                </div>
+
+                                <p class="comment-content"><%= comment.content %></p>
+
+                            </article>
+
+                        <% }) %>
+
+                    </div>
+                </div>
+
             </div>
         </section>
     </main>
+
+    <%- include('./partials/footer') %>
 
     <script src="/js/navbar.js"></script>
 </body>

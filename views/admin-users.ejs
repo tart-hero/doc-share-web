@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Quản lý tài khoản</title>
     <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/admin-users.css">
 </head>
 <body>
     <%- include('./partials/navbar') %>
@@ -68,52 +69,123 @@
             </form>
         </section>
 
-        <section class="admin-document-list">
-            <% users.forEach(item => { %>
-                <article class="admin-document-card">
-                    <form action="/admin/users/<%= item.id %>/update" method="POST" class="upload-form slim-form">
-                        <div class="form-grid">
-                            <label>
-                                Họ và tên
-                                <input type="text" name="fullName" value="<%= item.fullName %>" required>
-                            </label>
+<section class="admin-users-section">
+    <div class="admin-users-header">
+        <div>
+            <p class="eyebrow">Danh sách tài khoản</p>
+            <h2>Tài khoản hiện có</h2>
+        </div>
 
-                            <label>
-                                Email
-                                <input type="email" name="email" value="<%= item.email || '' %>" required>
-                            </label>
+        <span class="helper-text">
+            Tổng cộng: <strong><%= users.length %></strong> tài khoản
+        </span>
+    </div>
 
-                            <label>
-                                Số điện thoại
-                                <input type="text" name="phone" value="<%= item.phone || '' %>">
-                            </label>
+    <div class="admin-table-wrapper">
+        <table class="admin-users-table">
+            <thead>
+                <tr>
+                    <th>Họ và tên</th>
+                    <th>Email</th>
+                    <th>Số điện thoại</th>
+                    <th>Tên đăng nhập</th>
+                    <th>Vai trò</th>
+                    <th>Ngày tạo</th>
+                    <th>Thao tác</th>
+                </tr>
+            </thead>
 
-                            <label>
-                                Tên đăng nhập
-                                <input type="text" name="username" value="<%= item.username %>" required>
-                            </label>
+            <tbody>
+                <% users.forEach(item => { %>
+                    <tr>
+                        <td>
+                            <input
+                                form="update-user-<%= item.id %>"
+                                type="text"
+                                name="fullName"
+                                value="<%= item.fullName %>"
+                                required>
+                        </td>
 
-                            <label>
-                                Vai trò
-                                <select name="role" required>
-                                    <option value="user" <%= item.role === 'user' ? 'selected' : '' %>>User</option>
-                                    <option value="admin" <%= item.role === 'admin' ? 'selected' : '' %>>Admin</option>
-                                </select>
-                            </label>
-                        </div>
+                        <td>
+                            <input
+                                form="update-user-<%= item.id %>"
+                                type="email"
+                                name="email"
+                                value="<%= item.email || '' %>"
+                                required>
+                        </td>
 
-                        <div class="admin-actions">
-                            <button type="submit" class="primary-btn">Lưu tài khoản</button>
-                            <span class="helper-text">Tạo lúc <%= new Date(item.createdAt).toLocaleString('vi-VN') %></span>
-                        </div>
-                    </form>
+                        <td>
+                            <input
+                                form="update-user-<%= item.id %>"
+                                type="text"
+                                name="phone"
+                                value="<%= item.phone || '' %>"
+                                placeholder="Chưa có">
+                        </td>
 
-                    <form action="/admin/users/<%= item.id %>/delete" method="POST" class="inline-delete-form">
-                        <button type="submit" class="danger-btn">Xóa tài khoản</button>
-                    </form>
-                </article>
-            <% }) %>
-        </section>
+                        <td>
+                            <input
+                                form="update-user-<%= item.id %>"
+                                type="text"
+                                name="username"
+                                value="<%= item.username %>"
+                                required>
+                        </td>
+
+                        <td>
+                            <select
+                                form="update-user-<%= item.id %>"
+                                name="role"
+                                required>
+                                <option
+                                    value="user"
+                                    <%= item.role === 'user' ? 'selected' : '' %>>
+                                    User
+                                </option>
+
+                                <option
+                                    value="admin"
+                                    <%= item.role === 'admin' ? 'selected' : '' %>>
+                                    Admin
+                                </option>
+                            </select>
+                        </td>
+
+                        <td class="admin-date-cell">
+                            <%= new Date(item.createdAt).toLocaleString('vi-VN') %>
+                        </td>
+
+                        <td>
+                            <div class="admin-table-actions">
+                                <form
+                                    id="update-user-<%= item.id %>"
+                                    action="/admin/users/<%= item.id %>/update"
+                                    method="POST">
+
+                                    <button type="submit" class="primary-btn">
+                                        Lưu
+                                    </button>
+                                </form>
+
+                                <form
+                                    action="/admin/users/<%= item.id %>/delete"
+                                    method="POST"
+                                    onsubmit="return confirm('Bạn có chắc muốn xóa tài khoản này không?');">
+
+                                    <button type="submit" class="danger-btn">
+                                        Xóa
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                <% }) %>
+            </tbody>
+        </table>
+    </div>
+</section>
     </main>
 
     <script src="/js/navbar.js"></script>

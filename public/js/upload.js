@@ -65,3 +65,67 @@ function readFileAsBase64(file) {
         reader.readAsDataURL(file);
     });
 }
+
+// Handle category and subject selection
+const categorySelect = document.getElementById('categorySelect');
+const subjectSelect = document.getElementById('subjectSelect');
+
+function updateSubjectOptions() {
+    if (!categorySelect || !subjectSelect) {
+        return;
+    }
+
+    const categoryId = categorySelect.value;
+
+    const selectedCategory = window.categoryData.find(
+        category => category.id === categoryId
+    );
+
+    const previousSubject =
+        subjectSelect.dataset.selectedSubject || subjectSelect.value;
+
+    subjectSelect.innerHTML = '';
+
+    if (!selectedCategory) {
+        subjectSelect.disabled = true;
+
+        const defaultOption = document.createElement('option');
+        defaultOption.value = '';
+        defaultOption.textContent = 'Hãy chọn danh mục';
+
+        subjectSelect.appendChild(defaultOption);
+        return;
+    }
+
+    subjectSelect.disabled = false;
+
+    const placeholderOption = document.createElement('option');
+    placeholderOption.value = '';
+    placeholderOption.textContent = 'Chọn môn học / đầu mục';
+
+    subjectSelect.appendChild(placeholderOption);
+
+    selectedCategory.subjects.forEach(subject => {
+        const option = document.createElement('option');
+
+        option.value = subject;
+        option.textContent = subject;
+
+        if (subject === previousSubject) {
+            option.selected = true;
+        }
+
+        subjectSelect.appendChild(option);
+    });
+
+    subjectSelect.dataset.selectedSubject = '';
+}
+
+if (categorySelect && subjectSelect) {
+    categorySelect.addEventListener('change', () => {
+        subjectSelect.dataset.selectedSubject = '';
+        updateSubjectOptions();
+    });
+
+    updateSubjectOptions();
+}

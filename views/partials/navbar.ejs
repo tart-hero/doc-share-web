@@ -70,6 +70,12 @@
             </form>
         </div>
 
+        <% if (user && user.role === 'admin') { %>
+            <a href="/admin" class="sidebar-link sidebar-all-docs">
+                Trang quản trị
+            </a>
+        <% } %>
+
         <a href="/documents" class="sidebar-link sidebar-all-docs">
             Tất cả tài liệu
         </a>

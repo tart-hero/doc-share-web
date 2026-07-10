@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Đăng tài liệu</title>
     <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/footer.css">
 </head>
 <body>
     <%- include('./partials/navbar') %>
@@ -27,34 +28,54 @@
                 <p class="status-message success-message"><%= success %></p>
             <% } %>
 
-            <div class="form-grid">
-                <label>
-                    Tiêu đề tài liệu
-                    <input type="text" name="title" value="<%= formData.title || '' %>" required>
-                </label>
+        <div class="form-grid">
+            <label>
+                Danh mục
+                <select
+                    name="categoryId"
+                    id="categorySelect"
+                    required>
+                    <option value="">Chọn danh mục</option>
 
-                <label>
-                    Môn học / đầu mục
-                    <input type="text" name="subject" value="<%= formData.subject || '' %>" required>
-                </label>
+                    <% categories.forEach(category => { %>
+                        <option
+                            value="<%= category.id %>"
+                            <%= formData.categoryId === category.id ? 'selected' : '' %>>
+                            <%= category.title %>
+                        </option>
+                    <% }) %>
+                </select>
+            </label>
 
-                <label>
-                    Danh mục
-                    <select name="categoryId" required>
-                        <option value="">Chọn danh mục</option>
-                        <% categories.forEach(category => { %>
-                            <option value="<%= category.id %>" <%= formData.categoryId === category.id ? 'selected' : '' %>>
-                                <%= category.title %>
-                            </option>
-                        <% }) %>
-                    </select>
-                </label>
+            <label>
+                Môn học / đầu mục
+                <select
+                    name="subject"
+                    id="subjectSelect"
+                    data-selected-subject="<%= formData.subject || '' %>"
+                    required
+                    disabled>
+                    <option value="">Hãy chọn danh mục</option>
+                </select>
+            </label>
 
-                <label>
-                    Chọn tệp
-                    <input type="file" id="documentFile" accept=".pdf,.docx,.pptx">
-                </label>
-            </div>
+            <label>
+                Tiêu đề tài liệu
+                <input
+                    type="text"
+                    name="title"
+                    value="<%= formData.title || '' %>"
+                    required>
+            </label>
+
+            <label>
+                Chọn tệp
+                <input
+                    type="file"
+                    id="documentFile"
+                    accept=".pdf,.docx,.pptx">
+            </label>
+        </div>
 
             <label>
                 Link Google Drive
@@ -79,6 +100,12 @@
             <button type="submit" class="primary-btn">Tải tài liệu lên</button>
         </form>
     </main>
+
+    <script>
+        window.categoryData = <%- JSON.stringify(categories) %>;
+    </script>
+
+    <%- include('./partials/footer') %>
 
     <script src="/js/navbar.js"></script>
     <script src="/js/upload.js"></script>
