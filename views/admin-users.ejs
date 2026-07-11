@@ -19,6 +19,10 @@
             </div>
         </section>
 
+        <div style="margin-bottom: 20px; margin-top: 20px;">
+            <a href="/admin" class="secondary-btn" style="text-decoration: none;">&larr; Quay lại trang quản trị</a>
+        </div>
+
         <% if (success) { %>
             <p class="status-message success-message"><%= success %></p>
         <% } %>
@@ -69,7 +73,27 @@
             </form>
         </section>
 
-<section class="admin-users-section">
+        <!-- Search and Filter Form -->
+        <form class="filter-form" action="/admin/users" method="GET" style="margin-bottom: 24px; margin-top: 24px;">
+            <input
+                type="text"
+                name="q"
+                value="<%= filters.q %>"
+                placeholder="Tìm tên, email, sđt hoặc username..."
+                class="search-box page-search"
+                style="width: 320px;"
+            >
+
+            <select name="role" class="category-select">
+                <option value="">Tất cả vai trò</option>
+                <option value="user" <%= filters.role === 'user' ? 'selected' : '' %>>User</option>
+                <option value="admin" <%= filters.role === 'admin' ? 'selected' : '' %>>Admin</option>
+            </select>
+
+            <button type="submit" class="primary-btn">Lọc tài khoản</button>
+        </form>
+
+        <section class="admin-users-section">
     <div class="admin-users-header">
         <div>
             <p class="eyebrow">Danh sách tài khoản</p>

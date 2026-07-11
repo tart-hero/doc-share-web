@@ -26,16 +26,16 @@
             </form>
         </div>
 
-        <% if(user){ %>
+        <% if (locals.user) { %>
 
             <div class="user-menu">
 
                 <button id="userBtn" class="login-btn" type="button">
-                    <%= user.username %>
+                    <%= locals.user.username %>
                 </button>
 
                 <div id="userPopup" class="user-popup">
-                    <% if (user.role === 'admin') { %>
+                    <% if (locals.user.role === 'admin') { %>
                         <a href="/admin">
                             Quản trị
                         </a>
@@ -47,7 +47,7 @@
 
             </div>
 
-        <% }else{ %>
+        <% } else { %>
 
             <a href="/login" class="login-btn">
                 Đăng nhập
@@ -70,7 +70,7 @@
             </form>
         </div>
 
-        <% if (user && user.role === 'admin') { %>
+        <% if (locals.user && locals.user.role === 'admin') { %>
             <a href="/admin" class="sidebar-link sidebar-all-docs">
                 Trang quản trị
             </a>
@@ -80,23 +80,25 @@
             Tất cả tài liệu
         </a>
 
-        <% categories.forEach(category => { %>
-            <div class="menu-group">
-                <button class="dropdown-btn">
-                    <%= category.title %>
-                    <span>▼</span>
-                </button>
-                <div class="submenu">
-                    <% category.subjects.forEach(subject => { %>
-                        <a href="/documents?category=<%= category.id %>&q=<%= encodeURIComponent(subject) %>">
-                            <%= subject %>
-                        </a>
-                    <% }) %>
+        <% if (locals.categories) { %>
+            <% locals.categories.forEach(category => { %>
+                <div class="menu-group">
+                    <button class="dropdown-btn">
+                        <%= category.title %>
+                        <span>▼</span>
+                    </button>
+                    <div class="submenu">
+                        <% category.subjects.forEach(subject => { %>
+                            <a href="/documents?category=<%= category.id %>&q=<%= encodeURIComponent(subject) %>">
+                                <%= subject %>
+                            </a>
+                        <% }) %>
+                    </div>
                 </div>
-            </div>
-        <% }) %>
+            <% }) %>
+        <% } %>
 
-        <% if (user) { %>
+        <% if (locals.user) { %>
             <a href="/upload" class="sidebar-link">
                 Đăng tài liệu
             </a>

@@ -33,7 +33,15 @@
             <aside class="detail-sidebar">
                 <div class="info-box">
                     <h3>Thông tin tài liệu</h3>
-                    <p>Nguồn: <%= documentItem.sourceType === 'google-drive' ? 'Google Drive' : 'Tệp tải lên' %></p>
+                    <p>Nguồn: 
+                        <% if (documentItem.sourceType === 'both') { %>
+                            Tệp & Google Drive
+                        <% } else if (documentItem.sourceType === 'google-drive') { %>
+                            Google Drive
+                        <% } else { %>
+                            Tệp tải lên
+                        <% } %>
+                    </p>
                     <% if (documentItem.originalFileName) { %>
                         <p>Tên tệp: <%= documentItem.originalFileName %></p>
                     <% } %>
@@ -44,9 +52,14 @@
                     <p>Số đánh giá: <%= ratingCount %></p>
                 </div>
 
-                <% if (canAccessFullContent && (documentItem.storedFileName || documentItem.driveLink)) { %>
-                    <a href="/download/<%= documentItem.id %>" class="primary-btn full-width">Tải tài liệu</a>
-                <% } else if (!canAccessFullContent) { %>
+                <% if (canAccessFullContent) { %>
+                    <% if (documentItem.storedFileName) { %>
+                        <a href="/download/<%= documentItem.id %>" class="primary-btn full-width" style="margin-bottom: 8px;">Tải tệp xuống</a>
+                    <% } %>
+                    <% if (documentItem.driveLink) { %>
+                        <a href="<%= documentItem.driveLink %>" target="_blank" class="secondary-btn full-width">Mở Link Google Drive</a>
+                    <% } %>
+                <% } else { %>
                     <a href="/login" class="secondary-btn full-width">Đăng nhập để tải</a>
                 <% } %>
             </aside>

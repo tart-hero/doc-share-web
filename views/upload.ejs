@@ -68,13 +68,19 @@
                     required>
             </label>
 
-            <label>
-                Chọn tệp
-                <input
-                    type="file"
-                    id="documentFile"
-                    accept=".pdf,.docx,.pptx">
-            </label>
+            <div>
+                <label style="margin-bottom: 0;">
+                    Chọn tệp
+                    <input
+                        type="file"
+                        id="documentFile"
+                        accept=".pdf,.docx,.pptx">
+                </label>
+                <div id="filePreviewContainer" style="display: none; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 16px; background: #fff4ee; border: 1px solid var(--line); border-radius: 12px; margin-top: 8px;">
+                    <span id="fileInfoText" style="font-size: 14px; color: var(--ink); font-weight: bold; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1;"></span>
+                    <button type="button" id="clearFileBtn" class="secondary-btn" style="padding: 6px 12px; font-size: 13px; margin: 0; min-width: auto; height: auto; line-height: 1; border-color: #ef4444; color: #ef4444; background: transparent;" onmouseover="this.style.background='#fee2e2'" onmouseout="this.style.background='transparent'">Xóa tệp</button>
+                </div>
+            </div>
         </div>
 
             <label>
@@ -96,7 +102,7 @@
             <input type="hidden" name="mimeType" id="mimeType" value="<%= formData.mimeType || '' %>">
             <input type="hidden" name="fileData" id="fileData" value="<%= formData.fileData || '' %>">
 
-            <p class="helper-text">Chọn một trong hai: tệp tối đa 10MB hoặc link Google Drive công khai.</p>
+            <p class="helper-text">Hỗ trợ tệp tải lên tối đa 100MB và/hoặc link Google Drive công khai.</p>
             <button type="submit" class="primary-btn">Tải tài liệu lên</button>
         </form>
     </main>
